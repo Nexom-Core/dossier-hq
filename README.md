@@ -17,7 +17,7 @@ ARM64 covers a Raspberry Pi 4 or 5.
 
 ## Install
 
-**Mac.** Open the `.dmg` and drag Dossier to Applications. The app is signed and notarized by Apple. Open it, choose where the vault is kept, then pair your phones: **Devices › Pair a device**.
+**Mac.** Open the `.dmg` and drag Dossier to Applications. The app is signed and notarized by Apple. Open it, follow the setup, then pair your phones: **Devices › Pair a device**.
 
 **Windows.** Run `Dossier HQ Setup <version>.exe` (it needs administrator rights) and leave **Open Dossier HQ** ticked at the end. Choose HQ's password, then pair your phones: **Devices › Pair a device**. Running a newer Setup updates HQ and keeps its data.
 
