@@ -1,0 +1,39 @@
+# Troubleshooting
+
+Not here? [Open an issue](https://github.com/Nexom-Core/dossier-hq/issues/new/choose), or write to business@nexomcore.com. Never post your Recovery Code, recovery key, passwords, pairing or invite codes, or message contents.
+
+### An invite says it expired
+
+Invites work for one minute and for one person. Tap **New invite** and try again, with the other person ready.
+
+### "That code doesn't match"
+
+The 6-digit code must be the one shown on the inviter's screen right now. One wrong code closes the invite (so nobody can guess it): make a new one.
+
+### A message shows "Waiting to send"
+
+Their phone hasn't collected it yet, or yours has no connection. It goes by itself as soon as it can, in order. If someone removed or blocked you, the message shows as not sent.
+
+### I'm not getting notifications from contacts
+
+Allow notifications for Dossier in the phone's Settings. On Android, also allow Dossier to run in the background (battery settings), so it can be woken.
+
+### My phone can't reach HQ
+
+Check that HQ's computer is on and Dossier HQ is running. At home, the phone and HQ need to be on the same network; on iPhone, allow **Local Network** for Dossier in Settings. Away from home, the phone uses the relay or your VPN (such as Tailscale). Messages and SOS still reach other phones while HQ is offline, and HQ gets them when it's back.
+
+### Photos shows only some of my photos
+
+Dossier has access only to the photos you picked. iPhone: Settings › Apps › Dossier › Photos › Full Access. Android: Settings › Apps › Dossier › Permissions › Photos and videos › Always allow all.
+
+### I lost my phone
+
+See [Backups and a new phone](backup-and-new-phone.md#a-lost-or-stolen-phone).
+
+### I lost my Recovery Code
+
+While your phone still works, create a new one in Settings › Backup: the old one stops working. If both the phone and the code are gone, nobody can recover the data, including NexomCore.
+
+### How do I delete my data?
+
+iPhone: Settings › Erase This iPhone. Android: Settings › Erase. Mac HQ: Devices › Erase HQ. Windows or Linux HQ: uninstall it and delete its data folder. Deleting the app also removes its data from that phone.

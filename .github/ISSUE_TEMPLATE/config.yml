@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/Nexom-Core/dossier-hq/security/advisories/new
+    about: Report it privately, not in a public issue.
+  - name: Help and common questions
+    url: https://www.nexomcore.com/dossier/support
+    about: Answers to common questions, and how to reach us by email.

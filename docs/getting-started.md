@@ -1,0 +1,25 @@
+# Getting started
+
+## On your own
+
+1. Install Dossier from the [App Store](https://apps.apple.com/app/id6840226737) (iOS 18 or later) or [Google Play](https://play.google.com/store/apps/details?id=com.nexomcore.dossier) (Android 10 or later).
+2. Open it and tap **Start Using Dossier**.
+3. Choose your **agent name**: the name people you add see, instead of your real name or your phone's type.
+4. Dossier opens with Face ID, your fingerprint or your phone's screen lock.
+
+Everything is kept on your phone, sealed with keys that never leave it: notes, passwords, two-factor codes, files, photos and messages.
+
+Then:
+
+- **Add people:** see [Contacts](contacts.md).
+- **Make a backup:** Settings › Backup › create your **Recovery Code**, then save a backup file. Without one, losing your phone loses everything in Dossier. See [Backups and a new phone](backup-and-new-phone.md).
+- **Choose SOS contacts:** Settings › SOS contacts. Holding the SOS button sends them your location and wakes their phones.
+
+## With a team (HQ)
+
+HQ is a server you own (a Mac, Windows PC or Linux machine) for a family or a team: team chat and groups, a shared vault and albums, and automatic backups of every phone. [Install HQ](hq.md), then on each phone:
+
+- **New to Dossier:** tap **Connect to HQ** on the welcome screen, choose an agent name and scan the code HQ shows.
+- **Already using Dossier:** Settings › HQ server, and scan HQ's code. Contacts, messages and everything on the phone stay.
+
+Connecting turns on **Backup to HQ**: your notes, passwords, contacts, files and photos go to HQ sealed, so HQ can't read them. You can turn it off in Settings › Backup to HQ.
