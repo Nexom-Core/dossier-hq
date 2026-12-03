@@ -1,51 +1,45 @@
-# Dossier HQ
+# Dossier
 
-Downloads for **Dossier HQ**, the computer that keeps your Dossier data. Your phones (iPhone and Android) pair with it; nothing is kept in anyone's cloud.
+**Dossier** is a private messenger and vault for iPhone and Android, by NexomCore. Add people by scanning their QR code, or with a link and a 6-digit code: no phone number, no account, no ads. Messages, notes, passwords, two-factor codes, files and photos stay end-to-end encrypted on your phone.
 
-More about Dossier: <https://www.nexomcore.com/dossier> · Support: <https://www.nexomcore.com/dossier/support> · Privacy: <https://www.nexomcore.com/dossier/privacy>
+**Dossier HQ** is the optional server for a family or a team: a Mac, Windows PC or Linux machine you own. It adds team chat and groups, a shared vault and albums, and automatic backups of every phone. This repository has HQ's downloads, the user docs and the **issue tracker for Dossier** (apps and HQ).
 
-Get the files from the **[latest release](https://github.com/Nexom-Core/dossier-hq/releases/latest)**.
+- Website: <https://www.nexomcore.com/dossier>
+- Get the app: [App Store](https://apps.apple.com/app/id6840226737) · [Google Play](https://play.google.com/store/apps/details?id=com.nexomcore.dossier)
+- Privacy policy: <https://www.nexomcore.com/dossier/privacy>
+
+## Docs
+
+| | |
+| --- | --- |
+| [Getting started](docs/getting-started.md) | Install the app and start using it, with or without HQ |
+| [Contacts](docs/contacts.md) | Add people by QR code or invite, messages, blocking and reporting |
+| [Backups and a new phone](docs/backup-and-new-phone.md) | Recovery Code, backup files, moving phones, a lost phone |
+| [HQ](docs/hq.md) | Install, update and pair HQ on Mac, Windows and Linux |
+| [Troubleshooting](docs/troubleshooting.md) | Common problems and fixes |
+| [Changelog](CHANGELOG.md) | What changed in each version |
+
+## Download HQ
+
+Get the files from the **[latest release](https://github.com/Nexom-Core/dossier-hq/releases/latest)**. You don't need HQ to use Dossier.
 
 | Your HQ | File | Needs |
 | --- | --- | --- |
-| Mac | `Dossier-HQ-<version>.dmg` | macOS 15 or later (Apple silicon or Intel) |
+| Mac | `Dossier.HQ.<version>.dmg` | macOS 15 or later (Apple silicon or Intel) |
 | Windows | `Dossier.HQ.Setup.<version>.exe` | Windows 10 or 11, 64-bit |
-| Linux (Debian, Ubuntu, Raspberry Pi OS) | `dossier-hq_<version>_amd64.deb` or `_arm64.deb` | systemd, glibc 2.28+ (Debian 10+, Ubuntu 18.10+) |
-| Linux (Fedora, RHEL, openSUSE) | `dossier-hq-<version>.x86_64.rpm` or `.aarch64.rpm` | systemd, RHEL 8+ |
+| Linux (Debian, Ubuntu, Raspberry Pi OS) | `dossier-hq_<version>-1_amd64.deb` or `_arm64.deb` | systemd, glibc 2.28+ (Debian 10+, Ubuntu 18.10+) |
+| Linux (Fedora, RHEL, openSUSE) | `dossier-hq-<version>-1.x86_64.rpm` or `.aarch64.rpm` | systemd, RHEL 8+ |
 
-ARM64 covers a Raspberry Pi 4 or 5.
+ARM64 covers a Raspberry Pi 4 or 5. How to install each one: [HQ](docs/hq.md).
 
-## Install
+## Report a problem or ask for a feature
 
-**Mac.** Open the `.dmg` and drag Dossier to Applications. The app is signed and notarized by Apple. Open it, follow the setup, then pair your phones: **Devices › Pair a device**.
+Open an issue: **[New issue](https://github.com/Nexom-Core/dossier-hq/issues/new/choose)**. Search the [open issues](https://github.com/Nexom-Core/dossier-hq/issues) first, in case it's already there.
 
-**Windows.** Run `Dossier.HQ.Setup.<version>.exe` (it needs administrator rights) and leave **Open Dossier HQ** ticked at the end. Choose HQ's password, then pair your phones: **Devices › Pair a device**. Running a newer Setup updates HQ and keeps its data. Until the Setup is code-signed, SmartScreen may say it's from an unknown publisher: check the checksum, then click **More info › Run anyway**.
+Say which phone (iPhone or Android, and its system version), which Dossier version (Settings › About), and which HQ if you use one. **Never post your Recovery Code, HQ's recovery key, passwords, pairing codes or links, invite codes or the contents of your messages**: issues are public, and we never need them.
 
-**Linux.** Install the package for your machine:
+**A security problem?** Don't open a public issue. See [SECURITY.md](SECURITY.md).
 
-```sh
-sudo apt install ./dossier-hq_1.0.0-1_arm64.deb     # Debian, Ubuntu, Raspberry Pi OS
-sudo dnf install ./dossier-hq-1.0.0-1.x86_64.rpm     # Fedora, RHEL
-```
-
-It adds a `dossier` system user and starts the `dossier-hq` service. Run `sudo dossier-hq admin` to see where to open HQ's dashboard and the one-time setup code, then in the dashboard choose HQ's password and **Show a pairing code**. Installing a newer package updates HQ and keeps its data in `/var/lib/dossier`.
-
-## Then, on each phone
-
-Install Dossier from the App Store or Google Play, choose an agent name, and scan the code HQ shows.
-
-## Check a download
-
-Each release lists the files' SHA-256 checksums in `SHA256SUMS.txt`:
-
-```sh
-shasum -a 256 -c SHA256SUMS.txt --ignore-missing     # Mac, Linux
-```
-
-On Windows: `Get-FileHash .\Dossier.HQ.Setup.1.0.0.exe` and compare with the list.
-
-## Help
-
-Email <business@nexomcore.com>. Please never send your recovery key, passwords or messages: we don't need them.
+Other questions: <business@nexomcore.com>.
 
 © NexomCore, Perth, Western Australia.

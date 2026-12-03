@@ -1,0 +1,58 @@
+name: Something isn't working
+description: A problem with the Dossier app (iPhone or Android) or Dossier HQ
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. Issues are **public**: never paste your Recovery Code, HQ's recovery key, passwords, pairing links or codes, invite codes or the contents of your messages. We never need them.
+        A security problem? Don't post it here: see [SECURITY.md](https://github.com/Nexom-Core/dossier-hq/blob/main/SECURITY.md).
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - iPhone app
+        - Android app
+        - HQ on Mac
+        - HQ on Windows
+        - HQ on Linux
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Dossier version (Settings › About), phone and system version, and HQ version if you use one.
+      placeholder: Dossier 2.0.0 on iPhone 16, iOS 26.1; HQ 2.0.0 on Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: hq
+    attributes:
+      label: Do you use HQ?
+      options:
+        - No, Dossier on its own
+        - Yes
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Include any message Dossier showed, word for word.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Messages › Add contact › Send an invite link
+        2. ...
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Optional. Cover names, codes and message contents first.
