@@ -18,9 +18,9 @@ Their phone hasn't collected it yet, or yours has no connection. It goes by itse
 
 Allow notifications for Dossier in the phone's Settings. On Android, also allow Dossier to run in the background (battery settings), so it can be woken.
 
-### My phone can't reach HQ
+### My phone can't reach HQ Server
 
-Check that HQ's computer is on and Dossier HQ is running. At home, the phone and HQ need to be on the same network; on iPhone, allow **Local Network** for Dossier in Settings. Away from home, the phone uses the relay or your VPN (such as Tailscale). Messages and SOS still reach other phones while HQ is offline, and HQ gets them when it's back.
+Check that HQ Server's computer is on and Dossier HQ is running. At home, the phone and HQ Server need to be on the same network; on iPhone, allow **Local Network** for Dossier in Settings. Away from home, the phone uses the relay or your VPN (such as Tailscale). Messages and SOS still reach other phones while HQ Server is offline, and HQ Server gets them when it's back.
 
 ### Photos shows only some of my photos
 
@@ -36,4 +36,4 @@ While your phone still works, create a new one in Settings › Backup: the old o
 
 ### How do I delete my data?
 
-iPhone: Settings › Erase This iPhone. Android: Settings › Erase. Mac HQ: Devices › Erase HQ. Windows or Linux HQ: uninstall it and delete its data folder. Deleting the app also removes its data from that phone.
+iPhone: Settings › Erase This iPhone. Android: Settings › Erase. Mac HQ Server: Devices › Erase HQ. Windows or Linux HQ Server: uninstall it and delete its data folder. Deleting the app also removes its data from that phone.
