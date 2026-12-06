@@ -2,7 +2,7 @@
 
 ## Recovery Code
 
-Create it in **Settings › Backup**. Keep it somewhere safe and offline (written down, or in a password manager you trust). It opens your backup file, and restores you from HQ if you have one. Nobody, including NexomCore, can open your data without it, and nobody can give it back to you if it's lost.
+Create it in **Settings › Backup**. Keep it somewhere safe and offline (written down, or in a password manager you trust). It opens your backup file, and restores you from HQ Server if you have one. Nobody, including NexomCore, can open your data without it, and nobody can give it back to you if it's lost.
 
 Lost it while your phone still works? Create a new one in Settings: the old one stops working.
 
@@ -14,10 +14,10 @@ Lost it while your phone still works? Create a new one in Settings: the old one 
 
 - **Old phone in hand:** on it, **Settings › Move to a new phone** (on Android, under Recovery & new phone), then scan the code it shows from the new phone.
 - **From a backup file:** on the new phone, tap **Restore from a backup file** on the welcome screen, choose the file and enter your Recovery Code.
-- **With HQ:** on HQ, show a pairing code; on the new phone, choose Connect to HQ, enter your agent name and Recovery Code, and scan it.
+- **With HQ Server:** on HQ Server, show a pairing code; on the new phone, choose Connect to HQ, enter your agent name and Recovery Code, and scan it.
 
 ## A lost or stolen phone
 
-With HQ, remove the phone on HQ straight away (on the Mac: Devices › Remove). It loses access at once and can be erased when it next connects. HQ keeps the agent's backup for 30 days, so you can restore it on a new phone with the Recovery Code.
+With HQ Server, remove the phone on HQ Server straight away (on the Mac: Devices › Remove). It loses access at once and can be erased when it next connects. HQ Server keeps the agent's backup for 30 days, so you can restore it on a new phone with the Recovery Code.
 
-Without HQ, restore on a new phone from your latest backup file. Without a backup file, what was on the lost phone can't be recovered.
+Without HQ Server, restore on a new phone from your latest backup file. Without a backup file, what was on the lost phone can't be recovered.

@@ -1,6 +1,6 @@
 # Contacts
 
-People you add in Dossier, with or without HQ. There's no phone number, username or directory: nobody can find you, and only people you've added can write to you.
+People you add in Dossier, with or without HQ Server. There's no phone number, username or directory: nobody can find you, and only people you've added can write to you.
 
 ## Add someone
 

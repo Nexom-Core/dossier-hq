@@ -15,11 +15,11 @@ Then:
 - **Make a backup:** Settings › Backup › create your **Recovery Code**, then save a backup file. Without one, losing your phone loses everything in Dossier. See [Backups and a new phone](backup-and-new-phone.md).
 - **Choose SOS contacts:** Settings › SOS contacts. Holding the SOS button sends them your location and wakes their phones.
 
-## With a team (HQ)
+## With a team (HQ Server)
 
-HQ is a server you own (a Mac, Windows PC or Linux machine) for a family or a team: team chat and groups, a shared vault and albums, and automatic backups of every phone. [Install HQ](hq.md), then on each phone:
+HQ Server is a server you own (a Mac, Windows PC or Linux machine) for a family or a team: team chat and groups, a shared vault and albums, and automatic backups of every phone. [Install HQ Server](hq.md), then on each phone:
 
-- **New to Dossier:** tap **Connect to HQ** on the welcome screen, choose an agent name and scan the code HQ shows.
-- **Already using Dossier:** Settings › HQ server, and scan HQ's code. Contacts, messages and everything on the phone stay.
+- **New to Dossier:** tap **Connect to HQ** on the welcome screen, choose an agent name and scan the code HQ Server shows.
+- **Already using Dossier:** Settings › HQ server, and scan HQ Server's code. Contacts, messages and everything on the phone stay.
 
-Connecting turns on **Backup to HQ**: your notes, passwords, contacts, files and photos go to HQ sealed, so HQ can't read them. You can turn it off in Settings › Backup to HQ.
+Connecting turns on **Backup to HQ**: your notes, passwords, contacts, files and photos go to HQ Server sealed, so HQ Server can't read them. You can turn it off in Settings › Backup to HQ.
