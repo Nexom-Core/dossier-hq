@@ -1,5 +1,14 @@
 # Changelog
 
+## iPhone 2.0.2, Android 2.0.1 (December 2026)
+
+- **Invite links work for 10 minutes** (QR codes still one minute), so there's time to send the link and tell them the code on a call.
+- Android 2.0.1 runs on ARM phones and tablets only (no longer on x86 Chromebooks).
+
+## iPhone 2.0.1 (December 2026)
+
+- Photos opens straight away when you come back to it from another tab, instead of staying on "Loading photos".
+
 ## 2.0.0 (December 2026)
 
 **Dossier works on its own.** No HQ is needed to start.

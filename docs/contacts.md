@@ -13,7 +13,7 @@ In **Messages**, tap **Add contact**. Making an invite asks for Face ID, your fi
 2. **Tell them the 6-digit code** on a call or face to face. Never write it next to the link: the code is what proves it's you.
 3. They open the link (or **I have a link and a code**) and type the code.
 
-Either way, the person who made the invite sees the other's name and photo and taps **Accept**. Nobody is added until then. An invite works for **one minute** and for **one person**; tap **New invite** for another.
+Either way, the person who made the invite sees the other's name and photo and taps **Accept**. Nobody is added until then. A QR code works for **one minute** and an invite link for **10 minutes**, each for **one person**; tap **New invite** for another.
 
 ## Messages
 

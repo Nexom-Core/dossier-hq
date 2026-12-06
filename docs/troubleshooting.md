@@ -4,7 +4,7 @@ Not here? [Open an issue](https://github.com/Nexom-Core/dossier-hq/issues/new/ch
 
 ### An invite says it expired
 
-Invites work for one minute and for one person. Tap **New invite** and try again, with the other person ready.
+A QR code works for one minute and an invite link for 10 minutes, each for one person. Tap **New invite** and try again, with the other person ready. If the link keeps expiring, update Dossier: before iPhone 2.0.2 and Android 2.0.1, links also lasted only one minute.
 
 ### "That code doesn't match"
 
