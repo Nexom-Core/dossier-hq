@@ -17,8 +17,8 @@ Until the Setup is code-signed, SmartScreen may say it's from an unknown publish
 ## Linux (systemd, glibc 2.28+)
 
 ```sh
-sudo apt install ./dossier-hq_2.0.0-1_arm64.deb     # Debian, Ubuntu, Raspberry Pi OS (or _amd64)
-sudo dnf install ./dossier-hq-2.0.0-1.x86_64.rpm     # Fedora, RHEL, openSUSE (or .aarch64)
+sudo apt install ./dossier-hq_2.0.4-1_arm64.deb     # Debian, Ubuntu, Raspberry Pi OS (or _amd64)
+sudo dnf install ./dossier-hq-2.0.4-1.x86_64.rpm     # Fedora, RHEL, openSUSE (or .aarch64)
 ```
 
 It adds a `dossier` system user and starts the `dossier-hq` service. Run `sudo dossier-hq admin` to see where to open HQ Server's dashboard and the one-time setup code, then choose HQ Server's password in the dashboard.
@@ -54,4 +54,4 @@ HQ Server copies and checks everything before removing the old copy. Phones carr
 shasum -a 256 -c SHA256SUMS.txt --ignore-missing     # Mac, Linux
 ```
 
-On Windows: `Get-FileHash .\Dossier.HQ.Setup.2.0.0.exe` and compare with the list.
+On Windows: `Get-FileHash .\Dossier.HQ.Setup.2.0.4.exe` and compare with the list.
