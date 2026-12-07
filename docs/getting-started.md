@@ -4,7 +4,7 @@
 
 1. Install Dossier from the [App Store](https://apps.apple.com/app/id6840226737) (iOS 18 or later) or [Google Play](https://play.google.com/store/apps/details?id=com.nexomcore.dossier) (Android 10 or later).
 2. Open it and tap **Start Using Dossier**.
-3. Choose your **agent name**: the name people you add see, instead of your real name or your phone's type.
+3. Choose your **agent name**: the name people you add see, instead of your real name or your phone's type. You can change it later in Settings › Edit agent name (from iPhone 2.0.4 and Android 2.0.3).
 4. Dossier opens with Face ID, your fingerprint or your phone's screen lock.
 
 Everything is kept on your phone, sealed with keys that never leave it: notes, passwords, two-factor codes, files, photos and messages.

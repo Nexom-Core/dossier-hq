@@ -25,7 +25,7 @@ Get the files from the **[latest release](https://github.com/Nexom-Core/dossier-
 
 | Your HQ Server | File | Needs |
 | --- | --- | --- |
-| Mac | `Dossier.HQ.<version>.dmg` | macOS 15 or later (Apple silicon or Intel) |
+| Mac | `Dossier.HQ.<version>.dmg` | macOS 15 or later on Apple silicon (Intel Macs: [2.0.0](https://github.com/Nexom-Core/dossier-hq/releases/tag/v2.0.0)) |
 | Windows | `Dossier.HQ.Setup.<version>.exe` | Windows 10 or 11, 64-bit |
 | Linux (Debian, Ubuntu, Raspberry Pi OS) | `dossier-hq_<version>-1_amd64.deb` or `_arm64.deb` | systemd, glibc 2.28+ (Debian 10+, Ubuntu 18.10+) |
 | Linux (Fedora, RHEL, openSUSE) | `dossier-hq-<version>-1.x86_64.rpm` or `.aarch64.rpm` | systemd, RHEL 8+ |

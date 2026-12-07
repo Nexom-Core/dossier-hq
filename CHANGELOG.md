@@ -1,5 +1,13 @@
 # Changelog
 
+## HQ Server 2.0.4 (December 2026)
+
+- **Agents can change their own name** (in the app: Settings › Edit agent name, from iPhone 2.0.4 and Android 2.0.3). Nobody has to approve it; it only has to be unique on your HQ Server.
+- **Old names stay reserved** for the agent who had them, so nobody else can pass for them.
+- The Mac version is for Apple silicon. Intel Macs stay on 2.0.0.
+
+Install it over your current version: your data stays, and phones don't need to pair again.
+
 ## iPhone 2.0.2, Android 2.0.1 (December 2026)
 
 - **Invite links work for 10 minutes** (QR codes still one minute), so there's time to send the link and tell them the code on a call.
