@@ -21,7 +21,28 @@ Messages are end-to-end encrypted: only you and they can read them. You can send
 
 If their phone is off or out of signal, messages wait, sealed, and arrive in order when they're back. Yours show **Waiting to send** until they've gone.
 
+**Reply:** swipe a message to the right, or press and hold it (Android: tap and hold to select it) and tap **Reply**. The message you're answering shows above the box. In the conversation, a reply shows what it answers; tap that to go to it. If the original is deleted or disappears, the reply says "Message no longer here": nothing of it is kept.
+
+**React:** press and hold a message (Android: select it) and tap an emoji, or **+** for any other. You each have one reaction per message; tapping the same again takes it back.
+
+**Ticks:** ✓ the relay has it, ✓✓ it's on their phone, filled ✓✓ they've read it. "On their phone" shows once they've opened Dossier. To keep when you've read messages to yourself, turn off **Settings › Read ticks**: you then don't see when others have read yours either.
+
+**Reading further up:** new messages wait below, and a button counts them; tap it to go to the first. A conversation opens at its newest message.
+
+What you've written and not sent stays with the conversation, sealed on your phone, until you send it or clear it.
+
 To check nobody is in between, compare the **safety number** in the conversation's menu with theirs. Adding someone by QR code or code already checks it.
+
+## Favourite, classified, mute
+
+People you added by QR code or link show a **shield** on their photo: their identity was checked when you added them.
+
+Tap their name for their details:
+
+- **Add to favourites:** they come first in Contacts.
+- **Mark as classified:** they open only with Face ID, your fingerprint or your screen lock, every time, and Contacts and Messages show "Classified contact" instead of their name and messages. Taking the mark off asks too. They aren't told.
+
+**Mute** is in the conversation's menu: no notifications from them (messages still arrive, and still count as unread). An SOS from them always gets through.
 
 ## Block, report, remove
 

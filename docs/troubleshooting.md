@@ -14,7 +14,13 @@ The 6-digit code must be the one shown on the inviter's screen right now. One wr
 
 Their phone hasn't collected it yet, or yours has no connection. It goes by itself as soon as it can, in order. If someone removed or blocked you, the message shows as not sent.
 
+### A message stays at one tick (✓)
+
+It's on the relay, waiting for their phone to collect it. Phones collect when Dossier is opened, so ✓✓ shows once they've opened it. A filled ✓✓ (read) never shows if either of you turned off read ticks.
+
 ### I'm not getting notifications from contacts
+
+Check you haven't muted them (the conversation's menu shows **Unmute** if you have).
 
 Allow notifications for Dossier in the phone's Settings. On Android, also allow Dossier to run in the background (battery settings), so it can be woken.
 
