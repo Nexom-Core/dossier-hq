@@ -1,5 +1,27 @@
 # Changelog
 
+## iPhone 2.1.0, Android 2.1.0 (December 2026)
+
+**Reply, react and more** in conversations with your contacts.
+
+- **Reply** to a message: swipe it to the right, or press and hold (Android: select it). The message you answered shows above yours; tap it to go there. If it's deleted or disappears, the reply says "Message no longer here": nothing of it is kept.
+- **React** with an emoji: 👍 ❤️ 😂 😮 😢 🙏, or any other. One each per message; the same again takes it back.
+- **Delivered and read ticks**: ✓ sent, ✓✓ on their phone, filled ✓✓ read. Turn read ticks off in Settings › Read ticks: then you neither send nor see them.
+- **Favourites** come first in Contacts. **Classified** contacts open only with Face ID, your fingerprint or your screen lock, and lists hide their name and messages. People you added by QR code or link show a shield: their identity was checked.
+- **Mute** a contact: no notifications from them. An SOS always gets through.
+- **What you've written and not sent** stays with its conversation.
+- Reading further up, **new messages wait below**, counted; tap the count to go to them. Conversations open at the newest message.
+- **GIFs and photos** show straight away, then sharpen or play when they've arrived. New messages show as soon as their notification comes.
+- **Faster on some Android phones** (with StrongBox, such as recent Galaxy phones), and fixes from testing: the message box empties when sent, the keyboard no longer hides the newest messages, a message's menu opens beside it.
+
+Everything new travels end-to-end encrypted, as messages do: the relay can't read replies, reactions or ticks. People still on 2.0 see replies as plain messages, and no reactions or ticks.
+
+## iPhone 2.0.5, Android 2.0.4 (December 2026)
+
+- Fixes a crash when a contact's message was deleted or disappeared (iPhone).
+- Contact messages no longer go missing or come back ([#3](https://github.com/Nexom-Core/dossier-hq/issues/3)), and two can never share an encryption key ([#4](https://github.com/Nexom-Core/dossier-hq/issues/4)).
+- Android: steadier while the phone locks during sending or receiving.
+
 ## HQ Server 2.0.4 (December 2026)
 
 - **Agents can change their own name** (in the app: Settings › Edit agent name, from iPhone 2.0.4 and Android 2.0.3). Nobody has to approve it; it only has to be unique on your HQ Server.

@@ -14,13 +14,28 @@ The 6-digit code must be the one shown on the inviter's screen right now. One wr
 
 Their phone hasn't collected it yet, or yours has no connection. It goes by itself as soon as it can, in order. If someone removed or blocked you, the message shows as not sent.
 
+### A message stays at one tick (✓)
+
+It's on the relay, waiting for their phone to collect it. Phones collect when Dossier is opened, so ✓✓ shows once they've opened it. A filled ✓✓ (read) never shows if either of you turned off read ticks.
+
 ### I'm not getting notifications from contacts
+
+Check you haven't muted them (the conversation's menu shows **Unmute** if you have).
 
 Allow notifications for Dossier in the phone's Settings. On Android, also allow Dossier to run in the background (battery settings), so it can be woken.
 
 ### My phone can't reach HQ Server
 
 Check that HQ Server's computer is on and Dossier HQ is running. At home, the phone and HQ Server need to be on the same network; on iPhone, allow **Local Network** for Dossier in Settings. Away from home, the phone uses the relay or your VPN (such as Tailscale). Messages and SOS still reach other phones while HQ Server is offline, and HQ Server gets them when it's back.
+
+### I scanned HQ Server's code, but my phone still says it isn't connected
+
+This happens when HQ Server removed the phone earlier and the phone connects again with its old device key, which HQ Server no longer accepts. The camera closes as if it worked, then Settings says **"This iPhone isn't connected to HQ any more"** (or "This phone…" on Android).
+
+1. In Dossier, open **Settings › This device** and tap **Replace device key now**.
+2. Scan HQ Server's pairing code again.
+
+Your own notes, contacts, files and photos stay on the phone throughout. The next update, 2.1.1, does this by itself.
 
 ### Photos shows only some of my photos
 
