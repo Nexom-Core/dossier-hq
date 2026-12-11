@@ -35,7 +35,7 @@ This happens when HQ Server removed the phone earlier and the phone connects aga
 1. In Dossier, open **Settings › This device** and tap **Replace device key now**.
 2. Scan HQ Server's pairing code again.
 
-Your own notes, contacts, files and photos stay on the phone throughout. From Dossier 2.1.1 the phone does this by itself.
+Your own notes, contacts, files and photos stay on the phone throughout. The next update, 2.1.1, does this by itself.
 
 ### Photos shows only some of my photos
 
