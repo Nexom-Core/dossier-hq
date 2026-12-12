@@ -12,7 +12,7 @@ The 6-digit code must be the one shown on the inviter's screen right now. One wr
 
 ### A message shows "Waiting to send"
 
-Their phone hasn't collected it yet, or yours has no connection. It goes by itself as soon as it can, in order. If someone removed or blocked you, the message shows as not sent.
+Their phone hasn't collected it yet, or yours has no connection. It goes by itself as soon as it can, in order. If someone removed you, the message shows as not sent. If their relay doesn't take it (they may have blocked you), Dossier says your messages aren't being delivered, and you can keep writing.
 
 ### A message stays at one tick (✓)
 
@@ -35,7 +35,7 @@ This happens when HQ Server removed the phone earlier and the phone connects aga
 1. In Dossier, open **Settings › This device** and tap **Replace device key now**.
 2. Scan HQ Server's pairing code again.
 
-Your own notes, contacts, files and photos stay on the phone throughout. The next update, 2.1.1, does this by itself.
+Your own notes, contacts, files and photos stay on the phone throughout. From Dossier 2.1.1 the phone does this by itself.
 
 ### Photos shows only some of my photos
 

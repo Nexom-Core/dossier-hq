@@ -1,5 +1,23 @@
 # Changelog
 
+## iPhone 2.1.2, Android 2.1.2 (December 2026)
+
+- **Android: holding a message works as you'd expect.** It's highlighted where it is (nothing moves), the emojis float just above it, and you can tap others to select them too.
+- With only a few messages, they now sit just above the message box (Android).
+- The number on Dossier's icon goes once you've read everything (iPhone).
+- Messages show sooner when you open Dossier from a notification.
+
+## iPhone 2.1.1, Android 2.1.1 (December 2026): a security update
+
+- **Restoring from a backup is safer.** Dossier starts fresh encrypted sessions with your contacts, so no encryption key is ever used twice, and your messages still reach them weeks later.
+- **The relay can no longer see who writes to whom.** Between phones with 2.1.1, a message is sealed completely, from the first one; people still on 2.1.0 keep getting your messages as before.
+- **iPhone: your contacts and their conversations need Face ID or your passcode**, like your notes (moved over by itself when you update).
+- **If a message can't be delivered, Dossier says so**, and you can keep writing. Only the other person's own phone can say they removed you.
+- **Connecting your phone to HQ Server again just works**, even if HQ Server had removed it before.
+- Android clears what it held in memory when the screen goes off; invite codes are evenly random.
+
+What was found and fixed, and what's still known, is in [security/reviews.md](security/reviews.md).
+
 ## iPhone 2.1.0, Android 2.1.0 (December 2026)
 
 **Reply, react and more** in conversations with your contacts.

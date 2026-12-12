@@ -18,6 +18,7 @@
 | [HQ Server](docs/hq.md) | Install, update and pair HQ Server on Mac, Windows and Linux |
 | [Troubleshooting](docs/troubleshooting.md) | Common problems and fixes |
 | [Changelog](CHANGELOG.md) | What changed in each version |
+| [Security](security/README.md) | How Dossier protects your data: threat model, cryptography, protocol, test vectors, reviews, verifying downloads |
 
 ## Download HQ Server
 

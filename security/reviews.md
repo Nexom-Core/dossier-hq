@@ -1,0 +1,176 @@
+# Security reviews
+
+What has been reviewed, what was found and what was done about it, by version. Newest first.
+
+> **No independent third-party audit of Dossier has been done yet.** Every review below was done for NexomCore, reading the source code; none was done by an outside firm. We'd welcome an independent review: see [SECURITY.md](../SECURITY.md).
+
+The design is described in [protocol-specification.md](protocol-specification.md), [cryptographic-design.md](cryptographic-design.md) and [threat-model.md](threat-model.md).
+
+## 2.1.1 security release (December 2026)
+
+Writing these security documents meant checking every statement in them against the code, and that review found weaknesses in 2.1.0 and earlier. A separate review pass by AI agents, working from the code alone, over the finished 2.1.1 changes then found more, including problems in the fixes themselves; those were fixed too, and the changes were looked at again in further passes. Both were NexomCore's own reviews: **no third-party audit has been done yet.** Each fix came with a test that failed before it, and those tests stay in Dossier's regression suite.
+
+Fixed in **iPhone 2.1.1 (build 21) and Android 2.1.1 (version code 14)**, and on NexomCore's relay on 10 and 11 December 2026. HQ Server itself was not changed; the restore fixes apply to team conversations on the phones as well as to contacts.
+
+**Found while preparing these documents**
+
+| Found | Fixed |
+| --- | --- |
+| **Restoring an older backup file, or moving to a new phone, could reuse message keys.** The restored conversation state carried on from where the backup was made, so the phone sealed new messages with keys and nonces it had already used after that. Anyone who had kept the earlier messages (a relay operator, for example) could have read and forged messages. | After any restore, no conversation sends on its old keys: each starts afresh with a new key agreement, and the phone's group chains are replaced. Identities and safety numbers stay the same. |
+| **The relay could see who writes to whom among contacts.** The envelope of each contact message was readable by the relay: sender and recipient IDs derived from each person's identity, send and expiry times, and on first messages the sender's identity key. | Envelopes between 2.1.1 phones are sealed as a whole to the recipient. The relay sees only the mailbox, the contact's deposit token, the size, the time and whether it wakes the phone. Phones still talk to contacts on 2.1.0, in clear as before. |
+| **iPhone: contacts' conversations and the contact list were not behind Face ID.** They were Keychain items readable whenever the phone was unlocked, unlike team messages; the photo gallery's key too. | They are moved into the sealed files that need Face ID or the passcode on first launch, without losing anything if the move stops part way; the gallery's key needs Face ID too. |
+| **A relay could cut two people apart.** One refusal from a contact's relay marked the contact "removed you" for good, and nothing more was sent. | A refusal shows "not delivered" and writing stays possible; it clears once a message goes. Only the contact's own sealed notice says they removed you. |
+| **Android: decrypted values dropped from memory were not overwritten.** | They are overwritten with zeros when replaced, removed or dropped when the screen turns off. |
+| **Relay: uploads cut short kept the room they had reserved**, so the file store could be filled on purpose. | The room is given back however an upload ends. |
+| **Relay: urgent wake-ups got round Mute without limit.** A modified app could mark every message urgent. | At most 3 urgent wake-ups per contact per hour; more are delivered without waking the phone. |
+| **Invite codes were very slightly biased** (the plain remainder of a 32-bit random number). | Every 6-digit code is equally likely (rejection sampling). |
+| **Connecting to HQ Server again after it had let a phone go reused a device key HQ Server had removed**: the phone seemed to connect, then was refused. | Connecting always uses a fresh device key. |
+| **A phone restored with a relay of its own** went back to NexomCore's relay and stopped receiving. | The setting is kept in the backup file and in a move. |
+
+**Found by the separate review pass**
+
+| Found | Fixed |
+| --- | --- |
+| After a restore, sessions started from the keys in a contact's card, which the contact's phone deletes a few weeks after replacing them: messages, an SOS too, could be lost without a word. | Keys a phone gives out to contacts are kept for as long as the agent exists, and 2.1.1 phones send each other their current keys once. After a restore, messages to a contact whose phone may have deleted the kept keys wait, shown so, while the contact is asked for its current keys; the answer must be signed by the contact's identity. |
+| A relay dropping the one notice that says "I open sealed envelopes" could keep a conversation in clear for good. | Every message says so. |
+| The first messages after adding someone were in clear, showing who adds whom. | Each card says whether its phone opens sealed envelopes, so contacts added on 2.1.1 are sealed from the first message. |
+| Android: a read during the screen-off wipe could copy a half-wiped value, which could then be taken for empty and saved. | One lock for reads and wipes; a value that won't read is an error, never empty. |
+| iPhone data brought back by restoring an iPhone backup (iCloud or a computer) could bring back older conversation state, and so the same key reuse as an old backup file. | A per-installation mark kept outside iPhone backups is compared with one kept in the data; if they differ, every conversation starts afresh as after a backup file. The mark is checked before anything opens, and its folder is excluded from backups before it is written. |
+| iPhone: moving contacts' data behind Face ID could bring back an old copy, or show a store not yet moved as empty before Face ID. | The old copy is removed only once the sealed one reads back the same; a store not yet readable counts as locked, never empty. |
+| A move to a new phone lost a self-hosted contact relay. | It moves with the rest. |
+| Deposits that couldn't be opened stayed in the mailbox, so contacts could fill it; junk marked as a sealed envelope was never cleared. | Every deposit that can't be decoded, opened or read is deleted as the phone collects. |
+| Reconnecting to HQ Server saved the new pairing before the new key; and a connection cut short after HQ Server had taken the new key made yet another key next time, which HQ Server refused. | The key is saved first, and kept and reused until the connection completes. |
+| A backup made on 2.1.0 (so every backup file that existed) restored weeks later still sealed with keys the contact had deleted. | Nothing is sealed with keys that may be gone: messages wait while the contact is asked for its keys. |
+| Messages waiting for a contact still on 2.1.0 (which can't answer) could wait for ever, and the requests filled its mailbox. | They wait a day at most, then go as 2.1.0 would have sent them; three requests per contact in all. A refused request shows "not delivered". |
+| What was waiting to be sent in a backup could be sent again after a restore, including an old SOS as if new. | Restored waiting messages show as not sent and the restored outbox is emptied, so nothing goes twice; an SOS alert shows the time the SOS was raised. |
+| An answer giving a contact's keys could be replayed by anyone holding that contact's older signed keys. | An answer counts only while the phone is waiting, for the nonce of its own last request, signed by the contact's identity. |
+| Two checks running at once could send held messages twice. | They are claimed under a lock first. |
+| A contact who was away answered an older request, which was then rejected; and the one-day fallback also applied to 2.1.1 contacts who were simply away. | The same nonce is used until an answer comes; only contacts not known to run 2.1.1 fall back after a day (2.1.1 contacts are asked again daily). |
+| A held message lost its place if it couldn't be sealed (the phone locked meanwhile); the answer's signature covered the keys' JSON, which a later version could change. | It is put back to wait; the signature covers the keys' fixed fields. |
+
+**Known, not fixed in 2.1.1**
+
+| What | Why not yet |
+| --- | --- |
+| The relay sees each phone's address, so a phone collecting its mailbox and then depositing into others (one connection) links them. Hidden notices (ticks, reactions) can be told from messages by their size and missing wake-up. Team messages left in relay mailboxes while HQ Server is away show agent IDs. Deposit tokens are sent to the relay as they are. | Needs a transport change (padding, separate connections or a proxy), or HQ Server, relay and apps changed together. |
+| Urgent wake-ups are limited per contact per clock hour: a muted contact can still wake you 3 times an hour, and a 4th real SOS from one contact in the same hour doesn't wake the phone (it is still delivered). | The relay can't tell a real SOS from a fake one. |
+| iPhone: after the first Face ID, the key to the sealed files stays in memory while Dossier runs. | By design, so work finishing after Dossier locks can still be saved; Face ID protects a cold start. |
+| Android: contacts' data needs the phone unlocked and Dossier's lock, but not a biometric check at the key level; only the in-memory cache is wiped, not every copy the engine makes. | Later. |
+| HQ Server 2.0.4: a pairing code can be used to take an agent ID that belonged to a former agent no longer paired. | Needs an HQ Server release. |
+| A contact store that won't read (damaged) now stops contact messaging with an error rather than being saved over as empty, but there is no way yet to set it aside from the app. | Later: keep a damaged copy aside and tell the person. |
+| Keys given out to contacts are kept for good (at most one a week), so someone who later gets this phone's identity and those keys could read past first messages sent with them. | Later: drop one once every contact given it has newer keys. |
+| After a restore, messages to a contact still on 2.1.0 wait up to a day, then go from the keys in its card; if its phone has deleted those, they're lost, as in 2.1.0 (no delivered tick shows). | A 2.1.0 phone can't send its keys. |
+| While a contact's keys are awaited, receipts, renames and the removal notice to it are skipped. | Minor. |
+| Any deposit a phone can't open or read is deleted, so a later format must only ever be sent to phones that have said they read it. | A rule for future versions. |
+| A request for keys has its own size and no wake-up, so the relay can tell that a restore happened. | Minor. |
+
+## 2.1.0 (December 2026)
+
+A review of everything 2.1.0 adds to chats with contacts: replies, reactions, delivered and read ticks, muting, favourite and classified contacts, and unsent text. Found and fixed before release (iPhone 2.1.0, Android 2.1.0):
+
+| Found | Fixed |
+| --- | --- |
+| Read receipts could be sent when the iPhone app wasn't really in view. | A conversation counts as read only while it's actually on screen. |
+| A classified contact's name could appear in an error message shown in another chat. | Errors no longer name a classified contact. |
+| The "read ticks off" setting was lost when restoring from a backup file or moving to a new phone, so read receipts could start being sent again without the person knowing. | The setting is kept in the backup file and moves with the phone. |
+| A receipt could be lost if the app stopped at the wrong moment (marked as sent before it was on its way). | A receipt stays owed until it's handed to the relay or queued; sending one twice changes nothing. |
+| A modified app could learn whether a phone is online by sending it blank or quickly-expiring messages and waiting for the delivered receipt. | No receipt is sent for a message nobody could see: blank (only whitespace or invisible characters) without a file, or expiring within a minute. |
+| Reactions sent in quick succession could leave the two phones disagreeing about which reaction is current. | Reactions (and receipts) are sealed and handed over one at a time, in order. |
+
+What 2.1.0 deliberately doesn't do, and why, is in [threat-model.md](threat-model.md). In short: a reply carries only the ID of the message it answers, never its text, so a deleted or disappearing message doesn't live on in a reply; reactions, ticks and replies travel as ordinary sealed messages, so the relay learns nothing new about what is said; muting tells the relay only which of the tokens it already knows shouldn't wake the phone.
+
+## 2.0.x: public issues #3 and #4 (December 2026)
+
+Found in our own review of the contact chat code after 2.0 was released, and published as issues before the fix was out.
+
+| Issue | Affected | Fixed in |
+| --- | --- | --- |
+| [#3 Contact messages can go missing or come back](https://github.com/Nexom-Core/dossier-hq/issues/3). Sending or deleting while a file downloaded or waiting messages were being sent could save an out-of-date copy of the chat: a sent message could disappear, a waiting one never go, a deleted one come back. | iPhone 2.0.0-2.0.3, Android 2.0.0-2.0.1 | iPhone 2.0.5, Android 2.0.4 |
+| [#4 Two contact messages could share an encryption key (very unlikely)](https://github.com/Nexom-Core/dossier-hq/issues/4). Two messages sealed to the same contact at almost the same instant could start from the same session state and so use the same message key; someone holding both (such as a relay operator) could learn something about them. Not seen in practice. | iPhone 2.0.0-2.0.3, Android 2.0.0-2.0.1 | iPhone 2.0.5, Android 2.0.4 |
+
+Fixes: the kept chat, contacts and outbox are changed only under a lock and never from a copy read before waiting for the network; the session state is saved before another message can be sealed, and a message isn't sent if its state couldn't be saved (for example because the phone locked). iPhone 2.0.5 and Android 2.0.4 also made sure that while the phone is locked, contacts and messages that can't be read are never taken for empty, so nothing is saved over or dropped on the relay. HQ Server and team chat weren't affected.
+
+## 2.0 (3 December 2026)
+
+A review of what 2.0 added: contacts outside a team (the invite exchange, deposit tokens, files and reports on the relay), an agent's own mailbox, and the backup file. Found and fixed before 2.0 was released; the relay fixes were deployed to NexomCore's relay before release.
+
+| Severity | Found | Fixed |
+| --- | --- | --- |
+| High | A file name in a contact's message is the sender's choice and wasn't cleaned on receipt; a modified app could name a file so that opening it wrote outside Dossier's folder. | Names are reduced to one safe file name on receipt and wherever they're listed. |
+| High | One person could fill the relay's file store for everyone, and files for a dropped mailbox or a blocked contact stayed 30 days. | Per-mailbox (500 MB waiting) and per-address (2 GB a day) limits; a dropped mailbox's and a blocked contact's files are deleted at once. |
+| Medium | Invite slots could hold a lot of memory on the relay. | A relay-wide limit on waiting invite messages. |
+| Medium | Being away looked like being removed: a mailbox nobody collected for 30 days was dropped, and contacts' phones then showed "removed you" and stopped sending. | An unknown mailbox answers differently from a removed contact, and the sender keeps the message; a mailbox with contacts is kept a year. |
+| Medium | A contact's photo could crash the app on every launch (a small PNG can declare an enormous size). | Photos are decoded at most 512 pixels on a side and refused above 20,000. |
+| Medium | Messages to a contact who was away could be lost: past a limit the relay dropped the oldest without telling anyone. | The relay refuses instead ("mailbox full") and the sender's phone keeps the messages and sends them later, in order. |
+| Low | Replies from a relay named in a link or card were read whole (a hostile relay could exhaust memory). | Every reply is read only up to a fixed size. |
+| Low | Reports were kept forever. | Deleted after 90 days. |
+| Low | Per-address limits counted each IPv6 address separately. | An IPv6 address counts by its /64. |
+| Low | An invite could still be accepted after it was declined or closed. | Only while asking. |
+| Low | A guest whose card didn't reach the relay waited and then failed. | It's sent again. |
+| Low | A file refused because the contact had removed you showed a generic error. | It says they removed you. |
+
+Accepted, with the reason:
+
+- **One online guess per invite** for someone holding the link but not the code, or for a malicious relay: 1 in 1,000,000 with a link and code, none with a QR code. The code should be said aloud, not sent next to the link.
+- **The inviter sees only the name and photo the guest chose.** Safety numbers can be compared afterwards; an invite answered by someone else fails for the real guest.
+- **`ws://` relays are accepted** in links and cards (for test setups). Content stays sealed; a deposit token sent over plain HTTP could be copied and used to fill that one mailbox.
+- **Reports can't be verified**: there's no message franking.
+- **Blocking isn't permanent**: someone blocked can come back with a new installation (a new identity).
+
+Checked and found sound: SPAKE2 key confirmation (the inviter sends nothing that depends on the key before the guest's card opens; a wrong card, a second SPAKE2 message or a second guest closes the invite); cards bound to their slot and direction; tokens random and only their hashes on the relay; a deposit's sender must be a kept contact and open with its pinned identity; deletes and receipts act only on that contact's messages; contacts' files sealed with their own keys and fetched once; the backup file (128-bit code, header bound into the key, chunks bound to position and end, names from a fixed list).
+
+## Before 1.0 (27 November 2026)
+
+A review of the whole project before the first release: HQ Server and its web dashboard, the shared engine (protocol, cryptography, access rules), the relay, and the apps (iPhone, Android, Mac, Windows), following the OWASP Top 10 for web and mobile and tracing code paths. Four separate read-only reviews; every finding was checked against the code. Dependency audit: no known vulnerabilities in the Rust dependencies. Everything below was fixed before 1.0 was released; the relay's fixes were deployed to NexomCore's relay on 27 November.
+
+**Critical and high**
+
+| Area | Found |
+| --- | --- |
+| Relay | One malformed request could crash the relay and lose every queued message. |
+| Apps, engine | Vault file names could escape their folder (including through names HQ Server opened for others). |
+| Windows HQ Server | Files in messages opened in Windows' default app with the sender's extension (an `invoice.bat` would run). |
+| HQ Server dashboard | The first visitor could claim a newly installed HQ Server. Now it needs a one-time setup code; Windows HQ Server has no web dashboard. |
+| Engine | A file shared only with HQ Server could reach every agent through an unclassified parent folder; HQ Server could also make an agent's folder public or move classified files to another agent. |
+| Android | No app lock (the iPhone app already asked for Face ID). |
+| Relay | Anyone could block or fill every mailbox by exhausting replay-protection memory or the message store. |
+| Engine, HQ Server | Memory and connections could be held without signing in (frame sizes reserved before reading, no handshake or idle timeouts). |
+
+**Medium**
+
+- Relay replay protection could be bypassed by re-spelling a key in Base64; signed relay requests weren't bound to one relay (now every signature names the relay it's for); pushes and waiting sessions had no limits.
+- Dashboard password lockout could be bypassed with parallel requests; some dashboard requests returned classified contacts without the password step-up.
+- Android secrets could be opened while the phone was locked; Android AutoFill trusted any app's claimed website and loose package matches.
+- The iPhone engine's file key wasn't protected by Face ID like the agent key.
+- The Windows app trusted a changed HQ Server certificate on first use.
+- Plain older copies of HQ Server's device list were trusted when the sealed one was missing, and a deleted store started empty without a warning.
+- No per-agent limits on HQ Server (messages, files, items).
+- Decrypted message files were left on disk.
+- **End-to-end:** a phone accepted whatever identity a first protocol 2 message claimed, so HQ Server, the relay or another agent could start a conversation as someone the phone hadn't met. A first message must now carry the identity HQ Server lists for that agent, signed by it; otherwise it's held and shown as a changed security code.
+- **End-to-end:** protocol 1 was chosen whenever HQ Server's list lacked a peer's protocol 2 keys, so a compromised HQ Server could downgrade a conversation. An agent met on protocol 2 is now never sent protocol 1, and protocol 1 from it is refused.
+
+**Low**: hardening of downloads, key files, look-alike agent names, the dashboard's script and cookie, clipboard handling on every platform, image decoding sizes, the pairing-link confirmation, and wiping a view-once file's key once opened.
+
+**Before 1.0, HQ Server was an unverified key directory**: every agent's keys came from HQ Server's list, unsigned and unpinned, so a compromised HQ Server could have read or forged messages between agents. 1.0 shipped with protocol 2 instead: identities pinned on first sight, signed prekeys, safety numbers, and a changed identity blocks sending until accepted.
+
+Accepted, with the reason:
+
+- **View once is enforced by the recipient's app.** A modified app can keep what it shows. HQ Server deletes its copy, and the key is wiped on the phone.
+- **A relay can claim a push token is invalid.** The phone registers its token again every time Dossier opens; at worst notifications stop until then. Message content never goes through pushes.
+- **Replacing a device key doesn't prove the new key is held.** Only the device itself can ask, over its own authenticated connection; naming a key it doesn't hold only locks itself out.
+
+## Known limitations
+
+Trade-offs in the current design, as reviewed. More detail in [threat-model.md](threat-model.md).
+
+- **Trust on first use.** Team members' identities are pinned on first sight; comparing safety numbers is optional. Contacts' identities are checked by the invite exchange.
+- **What carriers see.** Team envelopes aren't encrypted as a whole: HQ Server, and a relay holding team messages while HQ Server is away, see who writes to whom (as IDs), when, message sizes, expiry, and whether a message is an SOS or has a (view-once) file. Between contacts this was also true before 2.1.1, and still is with contacts on 2.1.0; between 2.1.1 phones the envelope is sealed. A relay sees each mailbox's contacts as token hashes and which token deposits when, how much, and from which address. See [protocol-specification.md](protocol-specification.md#4-message-envelopes).
+- **HQ Server reads what is shared with it** (messages to it, shared items and files, unclassified files, General notes), and its long-term identity key is a single root that is never replaced.
+- **No one-time prekeys**, so a first message can be replayed to the ratchet layer while the prekeys it names are kept (up to about three weeks, and from 2.1.1 for good for prekeys given to contacts); the app ignores a message ID it already has.
+- **2.1.1's known issues** are listed in the [2.1.1 section](#211-security-release-december-2026) above.
+- **Sender Keys** (groups, and HQ Server's messages to everyone) give no post-compromise security within a chain.
+- **Groups:** HQ Server knows each group's name and members and decides whom it delivers to; a compromised HQ Server could add a member who would then receive later messages.
+- **Older connections:** HQ Server still accepts the DSV1 handshake (authenticated and forward secret, not post-quantum) from phones that haven't yet seen that it speaks protocol 2.
+- **Linux HQ Server without an admin passphrase** keeps its keys as owner-only files.
+- **The backup file** is as safe as where it's kept together with the Recovery Code: both together are the agent.
+- **ML-KEM** uses a pre-1.0 RustCrypto crate.
