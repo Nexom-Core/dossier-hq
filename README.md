@@ -19,6 +19,7 @@
 | [Troubleshooting](docs/troubleshooting.md) | Common problems and fixes |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 | [Security](security/README.md) | How Dossier protects your data: threat model, cryptography, protocol, test vectors, reviews, verifying downloads |
+| [Relay](https://github.com/Nexom-Core/dossier-relay) | The relay's source code (AGPL-3.0), and how to run your own for your HQ Server |
 
 ## Download HQ Server
 
