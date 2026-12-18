@@ -37,7 +37,7 @@ sha256sum --ignore-missing -c SHA256SUMS.txt
 
 ```powershell
 # Windows (PowerShell): compare the output with the line for this file in SHA256SUMS.txt
-Get-FileHash .\Dossier.HQ.Setup.2.0.4.exe -Algorithm SHA256
+Get-FileHash .\Dossier.HQ.Setup.2.2.0.exe -Algorithm SHA256
 ```
 
 Each file you have should say `OK` (on Windows, the hash should match, ignoring case). GitHub also shows each file's SHA-256 next to it on the release page.
@@ -53,7 +53,7 @@ codesign -dv --verbose=2 /Applications/Dossier.app
 codesign --verify --deep --strict --verbose=2 /Applications/Dossier.app
 spctl -a -vv /Applications/Dossier.app
 xcrun stapler validate /Applications/Dossier.app
-xcrun stapler validate Dossier.HQ.2.0.4.dmg
+xcrun stapler validate Dossier.HQ.2.2.0.dmg
 ```
 
 What to expect:
@@ -65,7 +65,7 @@ What to expect:
 
 The disk image itself carries the stapled notarization ticket but no code signature of its own, so `codesign -dv` on the `.dmg` says it isn't signed: check the app inside it. If any check fails, the Team ID isn't `T2439Q6GM6`, or the Authority isn't a Developer ID Application certificate, don't run it, and tell us (see [SECURITY.md](../SECURITY.md)).
 
-HQ Server 2.0.4 for Mac runs on Apple silicon only; for an Intel Mac the last version is [2.0.0](https://github.com/Nexom-Core/dossier-hq/releases/tag/v2.0.0). HQ Server 1.0.0 had no Mac download.
+From 2.0.4, HQ Server for Mac runs on Apple silicon only; for an Intel Mac the last version is [2.0.0](https://github.com/Nexom-Core/dossier-hq/releases/tag/v2.0.0). HQ Server 1.0.0 had no Mac download.
 
 ### Windows
 
