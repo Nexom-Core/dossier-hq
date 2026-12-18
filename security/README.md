@@ -2,7 +2,7 @@
 
 This folder describes how Dossier protects data, so that independent security reviewers can assess the design. Dossier's source code is not public, so these documents are written to stand on their own.
 
-They describe the iPhone and Android apps at version 2.1.1 (iPhone build 21, Android version code 14), HQ Server 2.0.4, and NexomCore's relay as updated on 10 and 11 December 2026. 2.1.1 is a security release; what it fixed is in [reviews.md](reviews.md).
+They describe the iPhone and Android apps at version 2.2.0 (iPhone build 23, Android version code 16), HQ Server 2.2.0, and NexomCore's relay as updated on 10 and 11 December 2026 (2.2.0 didn't change the relay). What 2.2.0 changed, and what was reviewed, is in [reviews.md](reviews.md); 2.1.1 was a security release, and what it fixed is there too.
 
 ## Documents
 
@@ -17,7 +17,7 @@ They describe the iPhone and Android apps at version 2.1.1 (iPhone build 21, And
 
 ## Status
 
-- **No independent third-party audit yet.** The design and code have had NexomCore's own reviews only, including, for 2.1.1, separate AI-assisted review passes of the finished changes (see [reviews.md](reviews.md)). Nothing here has been checked by an outside party.
+- **No independent third-party audit yet.** The design and code have had NexomCore's own reviews only, including, for 2.1.1 and 2.2.0, separate AI-assisted review passes of the finished changes (see [reviews.md](reviews.md)). Nothing here has been checked by an outside party.
 - **The source code is not public.** These documents describe the design as implemented. Where they and the apps disagree, the apps are what runs; please tell us.
 - **Reporting a problem:** see [../SECURITY.md](../SECURITY.md). Please write to business@nexomcore.com with "Security" in the subject, or use GitHub's private vulnerability reporting for this repository. Don't send real Recovery Codes, recovery keys, passwords or message contents.
 
@@ -37,6 +37,10 @@ They describe the iPhone and Android apps at version 2.1.1 (iPhone build 21, And
 - **Notes, passwords, two-factor codes, the agent's own files and photos** are sealed on the phone with keys that never leave it in readable form. HQ Server can keep a backup it cannot open. HQ Server reads only what the agent deliberately shares with it.
 - **Replies, reactions, delivered and read ticks** (from 2.1.0) travel as hidden notices inside the same encrypted messages. The relay sees them only as more sealed messages.
 - **Who writes to whom among contacts** (from 2.1.1): between two phones on 2.1.1 or later, each message's envelope (sender, recipient, times, the keys that start a conversation) is sealed as a whole to the recipient, so the relay sees only which mailbox and which contact's deposit token, the size, the time and whether it wakes the phone.
+- **Team messages through the relay** (from 2.2.0): while HQ Server is away, a team message between two phones on 2.2.0 or later, with HQ Server 2.2.0, is sealed as a whole to the recipient and written with a token for that pair of agents, so the relay no longer sees agent IDs or which phone wrote it. An SOS is sealed too, but still written with the sending phone's key, so it always wakes the phone.
+- **Edits** (from 2.2.0): a changed message travels as a hidden notice inside the same encrypted conversation, only from the message's sender, within 15 minutes of sending. Only the latest text is kept; there is no edit history.
+- **Voice messages** (from 2.2.0) are sealed like any file. The microphone is used only while recording, and the recording is deleted from the phone once sent or cancelled.
+- **Search** (from 2.2.0) runs on the phone only, over what the phone already holds; nothing is sent or indexed, and classified chats are searched only after Face ID or the phone's lock.
 - **Restoring a backup** (from 2.1.1) never reuses a message key: every conversation starts fresh keys, and nothing that was waiting is sent again.
 - **Every connection between a phone and HQ Server** runs its own authenticated, forward-secret channel (hybrid with ML-KEM-768), on every route, including through the relay.
 - **On the phone**, everything Dossier keeps is encrypted by the platform's key store and opens only while the phone is unlocked. On iPhone, messages, contacts (from 2.1.1), notes and the keys to them also need Face ID or the passcode.
@@ -51,8 +55,9 @@ They describe the iPhone and Android apps at version 2.1.1 (iPhone build 21, And
 
 ### What is not protected
 
-- **Metadata.** The relay sees addresses, timing and sizes, and which contact's token writes into which mailbox. Between 2.1.1 phones that is all it sees of a message. Before 2.1.1, and with contacts still on 2.1.0, it also sees inside every message it holds stable sender and recipient IDs derived from each person's identity key, so it can tell who writes to whom on that relay. HQ Server sees who in its team messages whom and when (and so does the relay for team messages it holds while HQ Server is away). Apple and Google see when a phone is woken. Details are in [threat-model.md](threat-model.md).
+- **Metadata.** The relay sees addresses, timing and sizes, and which contact's token writes into which mailbox. Between 2.1.1 phones that is all it sees of a message. Before 2.1.1, and with contacts still on 2.1.0, it also sees inside every message it holds stable sender and recipient IDs derived from each person's identity key, so it can tell who writes to whom on that relay. HQ Server sees who in its team messages whom and when. For team messages the relay holds while HQ Server is away, between 2.2.0 phones it sees the mailbox, a token per pair of agents, the size, the time and whether it wakes the phone, and it still knows which phones' keys may write to each mailbox, and which phone sent an SOS; with older apps or an older HQ Server it sees the envelope's agent IDs and times as before. Apple and Google see when a phone is woken. Details are in [threat-model.md](threat-model.md).
 - **HQ Server's own data.** HQ Server is the organisation's server: it reads messages sent to it, team files, and anything shared with it.
 - **An unlocked phone, or a compromised one.** Whoever can use an unlocked phone, or runs code on it, can see what its owner can see.
 - **What the other person does.** They can keep, copy, photograph or forward what you send them. Disappearing and view-once messages are enforced by their app, not by cryptography.
+- **Calls through FaceTime or WhatsApp** (from 2.2.0). A contact's page in Dossier's Contacts list can show FaceTime (iPhone) and WhatsApp buttons, when that app is installed. A tap hands only that contact's phone number (or, for FaceTime, email address) to that app; the call or chat is then FaceTime's or WhatsApp's, not Dossier's, and not protected by Dossier's encryption.
 - **A first contact is only as good as how you added them.** Invites are protected by SPAKE2, but a 6-digit code gives one guess in a million per invite, and the inviter sees only the name and photo the other person chose. Compare safety numbers if it matters.
