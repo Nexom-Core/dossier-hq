@@ -13,7 +13,7 @@
 | | |
 | --- | --- |
 | [Getting started](docs/getting-started.md) | Install the app and start using it, with or without HQ Server |
-| [Contacts](docs/contacts.md) | Add people by QR code or invite, messages, blocking and reporting |
+| [Contacts](docs/contacts.md) | Add people by QR code or invite, messages, voice messages, editing, search, calling, blocking and reporting |
 | [Backups and a new phone](docs/backup-and-new-phone.md) | Recovery Code, backup files, moving phones, a lost phone |
 | [HQ Server](docs/hq.md) | Install, update and pair HQ Server on Mac, Windows and Linux |
 | [Troubleshooting](docs/troubleshooting.md) | Common problems and fixes |

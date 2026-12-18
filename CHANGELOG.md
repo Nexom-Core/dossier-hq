@@ -1,5 +1,28 @@
 # Changelog
 
+## iPhone 2.2.0, Android 2.2.0 (21 December 2026)
+
+**Voice messages, editing and search**, in chats with contacts and in team chats.
+
+- **Voice messages:** tap the microphone to record hands-free (Delete, the timer, Stop and Send), or hold it and release to send. While holding, slide left to cancel or up to lock. Held for under a second, nothing is sent. Up to 5 minutes. Play at 1×, 1.5× or 2×. **Listen once** plays one time on their phone, then it's gone (one-to-one chats, when their app can play it).
+- **Edit a message** you sent, for 15 minutes. Everyone sees the new text and "Edited"; only the latest text is kept. Offered when everyone in the chat has the new app.
+- **Search all chats** from Messages, or **Find** in one chat (the chat's ⋮ menu). Classified chats are searched only after Face ID or your phone's lock, once per search.
+- **Reactions notify** you now.
+- **Contact cards:** the actions are icons. **FaceTime** (iPhone; hold for FaceTime Audio) and **WhatsApp** (opens the chat; on Android, hold for Video call, Voice call or Chat, for people in the phone's contacts).
+- **Settings are the same on iPhone and Android:** Profile, HQ Server, Backup & recovery, Privacy & security, SOS contacts, Notifications, Passwords & calls, Storage (iPhone), Erase Dossier on this phone, About. Erase is always there; with HQ Server, it also asks HQ Server to remove the phone. No more Lock now: Dossier locks itself when you leave it.
+- **Moving to a new phone:** on the new phone's start screen, **Moving from a phone connected to HQ Server**, then **I have my old phone** or **My old phone is lost, broken or was removed**. A code of the wrong kind is refused.
+- **The Private tab is the same on both:** code options (4 to 8 digits, every 30 or 60 seconds, algorithm), rename codes, a "From passwords" section with logins' codes, and the password generator's options and strength. Copied passwords and codes are cleared after 60 seconds on both.
+- **The chat menu is grouped:** Find, Select messages · Mute, Disappearing messages · Safety number, SOS contact · More (Delete conversation, Block, Report).
+- **Team messages through the relay are sealed with a key for each pair of agents.**
+- Dossier says "HQ Server" everywhere, not "HQ".
+
+## HQ Server 2.2.0 (18 December 2026)
+
+- **Carries edited messages and voice messages** between agents. Edits keep only the latest text, on HQ Server too.
+- Says "HQ Server" throughout.
+
+Install it over your current version: your data stays, and phones don't need to pair again.
+
 ## iPhone 2.1.2, Android 2.1.2 (December 2026)
 
 - **Android: holding a message works as you'd expect.** It's highlighted where it is (nothing moves), the emojis float just above it, and you can tap others to select them too.
