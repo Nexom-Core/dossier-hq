@@ -6,6 +6,53 @@ What has been reviewed, what was found and what was done about it, by version. N
 
 The design is described in [protocol-specification.md](protocol-specification.md), [cryptographic-design.md](cryptographic-design.md) and [threat-model.md](threat-model.md).
 
+## 2.2.0 (December 2026)
+
+**iPhone 2.2.0 (build 23) and Android 2.2.0 (version code 16)**, and **HQ Server 2.2.0** (published 18 December 2026). NexomCore's relay was not changed. Each of the four features below had a written design with a check against the OWASP Top 10 (servers) and the OWASP Mobile Top 10 (apps), each with tests; then, once built, a code review pass by AI agents working from the code. What those passes found was fixed before release, each fix with a test that failed before it, and the full regression suite (engine tests and on-screen tests on both phones) was run before release. These were NexomCore's own reviews: **no third-party audit has been done yet.** The statements about 2.2.0 in these documents were checked against the 2.2.0 code.
+
+**What changed, and what it means for security**
+
+| Change | Security effect |
+| --- | --- |
+| **Team messages through the relay sealed** | While HQ Server is away, a team message between two 2.2.0 phones (with HQ Server 2.2.0) is sealed as a whole to the recipient's identity (`DST1`, its own label, so it can't be replayed between team and contact mailboxes) and written with a token for that ordered pair of agents, which HQ Server derives from its identity key and binds to the sender's device key. The relay no longer sees agent IDs, times or flags, or which phone wrote an ordinary message. An SOS is sealed too but still signed with the phone's key, by choice, so it always wakes the phone; the relay therefore still sees which phones form a team and who sent an SOS. See [cryptographic-design.md](cryptographic-design.md#sealed-team-envelopes-and-deposit-tokens-220). |
+| **Edit a message** | A hidden `edit` notice in the same encrypted conversation, applied only to the sender's own message in that conversation, within 15 minutes (2 minutes' slack for clocks), never to an SOS, a view-once file, or a deleted or expired message. It never notifies. No history is kept, on the phones or in HQ Server's own conversations. Early edits are held, 200 at most, a day at most. |
+| **Search** | On the phone only, over what it already holds; nothing sent, no index written, queries not kept. Classified chats only after Face ID or the phone's lock, for that search. View-once file names aren't searched. |
+| **Voice messages** | Recorded into the app's own temporary storage, sealed and sent as a file (with its length in the sealed body), at most 300 seconds and 4 MiB, checked when sending and receiving. The recording is deleted once sent or cancelled. Listen once is view once for voice, one-to-one only. The microphone is used only while recording. |
+| **Settings** | Erase is offered with or without HQ Server; with one, the phone first asks HQ Server to remove the device (at most 5 seconds; best effort). Copied Recovery Codes, passwords and two-factor codes are cleared from the clipboard after 60 seconds on both phones (Android's passwords and codes were 90 seconds); on iPhone they're copied to this device only. The moving-in screen refuses a code of the wrong kind (HQ Server's pairing code where the old phone's code is expected, and the other way round). |
+| **FaceTime and WhatsApp on a contact's page** | Only the contact's phone number (or, for FaceTime, email address) goes to that app, and only when tapped. Those calls and chats are FaceTime's or WhatsApp's, not protected by Dossier's encryption. |
+
+The settings changes and the FaceTime and WhatsApp buttons were checked against the code for these documents; we have no separate design review on record for them.
+
+**Found by the review passes, fixed before release**
+
+| Found | Fixed |
+| --- | --- |
+| A phone replaced by a move, a Recovery Code restore or a new device key could still write to teammates through the relay with the tokens it had kept. | Tokens are bound to the sender's current device key, so they change when the phone does. |
+| A sealed team deposit collected while the phone's identity couldn't be read (locked after a restart) could be lost. | Such deposits are left on the relay, and the identity is read again later. |
+| A token deposit the relay refused could fall back to a deposit signed with the phone's key, so a relay could make phones identify themselves again. | The fallback happens only where the token isn't known (a relay before 2.0, or a teammate not yet collecting with tokens); a refused, full or busy deposit waits. |
+| A team mailbox could keep deposits that weren't team envelopes. | Anything that can't be decoded, opened or read as a team envelope is deleted on collect. |
+| Delete notices through the relay weren't yet sealed and written with the token. | They are, without a wake. |
+| HQ Server could list tokens for a phone it didn't have on record as taking them. | No token list for such a phone. |
+| HQ Server kept the text of edits in its own copy. | An edit rewrites HQ Server's copy; the edit's own text isn't kept. |
+| An edit outlived a disappearing message. | An edit gets its message's remaining timer and goes when the message is deleted. |
+| Edits that arrived before their message (contacts) weren't held, and held edits had no cap. | Held a day at most, 200 at most, for contacts and team chats. |
+| A sender's clock running fast could lose its edit. | Both times compared are the sender's. |
+| Search could show a view-once file's name or caption, or messages of an agent no longer listed (who may have been classified). | Never shown; unlisted agents' messages only when classified chats are included. |
+| A recording could start, or stay on, after a quick tap or the microphone question. | Recording starts only while the finger is still down. |
+| Recordings could be left on disk; a received "voice" over 4 MiB was treated as a voice message. | Recordings are deleted when the chat closes and at launch; a received one over 4 MiB is a plain file. |
+
+**Known, not fixed in 2.2.0**
+
+| What | Why not yet |
+| --- | --- |
+| A team SOS through the relay is signed with the phone's key, so the relay keeps teammates' allow lists and sees who sent an SOS. | A deliberate choice: an SOS must always wake the phone, and token deposits' urgent wakes are limited. |
+| A team envelope through the relay is sealed to the identity in HQ Server's current list, not to the identity this phone pinned. A dishonest HQ Server could list another key and open that outer seal; it would learn the metadata it already sees as the team's server, not the message, which is still sealed to the pinned identity in the ratchet. | Later. |
+| `quiet` is set by the sender in clear: a modified app could send real team messages that don't notify. | HQ Server can't read bodies to check; its rate limits still apply. |
+| The 15-minute edit window is checked against the sender's own times, so a modified app can edit its own messages later. | A rule for honest apps; it can never edit anyone else's message. |
+| A phone that goes back to an older app (only by sideloading on Android) isn't detected: teammates may refuse what it deposits through the relay (it then arrives through HQ Server), and it may be sent edits it shows as an empty message. | Rare; HQ Server still delivers. |
+| HQ Server 2.2.0 still lets a pairing code take a former agent ID (see 2.1.1 below). | Needs an HQ Server release. |
+| The relay's view of addresses, sizes and timing, and hidden notices told apart by size and missing wake-up, as in 2.1.1. | Needs a transport change. |
+
 ## 2.1.1 security release (December 2026)
 
 Writing these security documents meant checking every statement in them against the code, and that review found weaknesses in 2.1.0 and earlier. A separate review pass by AI agents, working from the code alone, over the finished 2.1.1 changes then found more, including problems in the fixes themselves; those were fixed too, and the changes were looked at again in further passes. Both were NexomCore's own reviews: **no third-party audit has been done yet.** Each fix came with a test that failed before it, and those tests stay in Dossier's regression suite.
@@ -164,10 +211,10 @@ Accepted, with the reason:
 Trade-offs in the current design, as reviewed. More detail in [threat-model.md](threat-model.md).
 
 - **Trust on first use.** Team members' identities are pinned on first sight; comparing safety numbers is optional. Contacts' identities are checked by the invite exchange.
-- **What carriers see.** Team envelopes aren't encrypted as a whole: HQ Server, and a relay holding team messages while HQ Server is away, see who writes to whom (as IDs), when, message sizes, expiry, and whether a message is an SOS or has a (view-once) file. Between contacts this was also true before 2.1.1, and still is with contacts on 2.1.0; between 2.1.1 phones the envelope is sealed. A relay sees each mailbox's contacts as token hashes and which token deposits when, how much, and from which address. See [protocol-specification.md](protocol-specification.md#4-message-envelopes).
+- **What carriers see.** HQ Server sees team envelopes: who writes to whom (as IDs), when, message sizes, expiry, whether a message is an SOS or has a (view-once) file, and (2.2.0) whether it is an edit. A relay holding team messages while HQ Server is away saw the same before 2.2.0, and still does with older apps or an older HQ Server; between 2.2.0 phones with HQ Server 2.2.0 the envelope is sealed and written with a per-pair token, except that an SOS is still signed with the phone's key. Between contacts this was also true before 2.1.1, and still is with contacts on 2.1.0; between 2.1.1 phones the envelope is sealed. A relay sees each mailbox's contacts as token hashes and which token deposits when, how much, and from which address. See [protocol-specification.md](protocol-specification.md#4-message-envelopes).
 - **HQ Server reads what is shared with it** (messages to it, shared items and files, unclassified files, General notes), and its long-term identity key is a single root that is never replaced.
 - **No one-time prekeys**, so a first message can be replayed to the ratchet layer while the prekeys it names are kept (up to about three weeks, and from 2.1.1 for good for prekeys given to contacts); the app ignores a message ID it already has.
-- **2.1.1's known issues** are listed in the [2.1.1 section](#211-security-release-december-2026) above.
+- **2.2.0's and 2.1.1's known issues** are listed in the [2.2.0 section](#220-december-2026) and the [2.1.1 section](#211-security-release-december-2026) above.
 - **Sender Keys** (groups, and HQ Server's messages to everyone) give no post-compromise security within a chain.
 - **Groups:** HQ Server knows each group's name and members and decides whom it delivers to; a compromised HQ Server could add a member who would then receive later messages.
 - **Older connections:** HQ Server still accepts the DSV1 handshake (authenticated and forward secret, not post-quantum) from phones that haven't yet seen that it speaks protocol 2.

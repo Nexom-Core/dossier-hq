@@ -6,16 +6,18 @@ Known inputs and outputs from Dossier's own protocol tests, so an independent im
 
 ## Where they come from, and which version
 
-The vectors were written by the first (Swift) engine on 23 November 2026 and are read in both directions by the shared engine every Dossier app uses today: each run recomputes the fixed outputs and opens the sealed samples. On **11 December 2026** all 13 vector tests, the file-sealing test and the 2 protocol 2 known-answer tests passed against the code of **iPhone 2.1.1 and Android 2.1.1** (the shared engine reports itself as 2.0.4; HQ Server 2.0.4 uses the same engine). Nothing in them changed between 2.0 and 2.1.1: 2.1.0 added only optional body fields, and 2.1.1 added optional fields and the sealed contact envelope, which has vectors of its own below.
+The vectors were written by the first (Swift) engine on 23 November 2026 and are read in both directions by the shared engine every Dossier app uses today: each run recomputes the fixed outputs and opens the sealed samples. On **11 December 2026** all 13 vector tests, the file-sealing test and the 2 protocol 2 known-answer tests passed against the code of **iPhone 2.1.1 and Android 2.1.1** (the shared engine reports itself as 2.0.4; HQ Server 2.0.4 uses the same engine). Nothing in them changed between 2.0 and 2.1.1: 2.1.0 added only optional body fields, and 2.1.1 added optional fields and the sealed contact envelope, which has vectors of its own below. On **18 December 2026** the same 13 vector tests, the file-sealing test and the 2 protocol 2 known-answer tests passed again against the code of **iPhone 2.2.0, Android 2.2.0 and HQ Server 2.2.0** (the shared engine reports itself as 2.2.0), and the 2.2.0 engine opened the `sealedEnvelope` sample with B's identity. 2.2.0 added optional fields (`edit`, `features`, `voice`, `quiet`, and HQ Server's token fields) and the sealed team envelope with its deposit tokens, which have vectors of their own below.
 
 The 2.1.1 sections (`contactIDs`, `sealedEnvelope`, `keysAnswer`) were computed on 11 December 2026 for these documents from fixed inputs, using the 2.1.1 engine's own functions where it has them: the engine opens the sealed sample with the recipient's identity (and refuses it with another), its function for the signed text produced `keysAnswer.signedText`, and the signature verifies with the answerer's identity. The HKDF key and the contact ID hash were also recomputed with Python's standard `hashlib` and `hmac`.
 
-They cover **protocol 1** encodings and the primitives protocol 2 builds on. They don't yet include full protocol 2 transcripts (a PQXDH first message, ratchet messages, Sender Keys, a DSV2 handshake), a contact invite exchange, contact mailbox requests or a backup file. The known-answer section checks protocol 2's key derivations, identity and safety number; the 2.1.1 sections check contact IDs, the sealed contact envelope and the text signed in an answer to a request for keys. See [What isn't covered yet](#what-isnt-covered-yet).
+The 2.2.0 sections (`teamDepositToken`, `sealedTeamEnvelope`) were computed on 18 December 2026 for these documents from fixed inputs. The tokens came from the 2.2.0 engine's own HQ Server code, opened with the fixed identity key, and were recomputed with Python's standard `hashlib` and `hmac`, byte for byte. The sealed team envelope was built with the same libraries the engine uses but a fixed ephemeral key (the engine always draws a random one); the engine's own function opened it with B's identity, and refused it with A's identity and as a contact envelope.
+
+They cover **protocol 1** encodings and the primitives protocol 2 builds on. They don't yet include full protocol 2 transcripts (a PQXDH first message, ratchet messages, Sender Keys, a DSV2 handshake), a contact invite exchange, contact mailbox requests or a backup file. The known-answer section checks protocol 2's key derivations, identity and safety number; the 2.1.1 sections check contact IDs, the sealed contact envelope and the text signed in an answer to a request for keys; the 2.2.0 sections check team deposit tokens and the sealed team envelope. See [What isn't covered yet](#what-isnt-covered-yet).
 
 ## How to use them
 
 - Hex is lowercase. Values called `json` or `…JSON` are JSON text.
-- **Fixed inputs with fixed outputs** (dates, frames, the handshake, key derivations, Recovery Code, relay names, known answers, contact IDs, the sealed envelope with its fixed ephemeral key, the key answer text and its Ed25519 signature) must match exactly.
+- **Fixed inputs with fixed outputs** (dates, frames, the handshake, key derivations, Recovery Code, relay names, known answers, contact IDs, the sealed contact and team envelopes with their fixed ephemeral key, the key answer text and its Ed25519 signature, team deposit tokens) must match exactly.
 - **Sealed samples** (items, envelopes, wrapped keys, signed relay bodies) were made with random nonces, so they can't be reproduced: an implementation must **open or verify** them and get the stated content.
 - **JSON must be compared as values, not text**: key order isn't fixed, and `5` and `5.0` are the same number.
 
@@ -101,6 +103,14 @@ A contact envelope sealed as a whole to B ([section 7 of the specification](prot
 
 An answer from A to B's request for keys. A's bundle uses the X25519 prekey with private key 0x41×32 (ID `0102030405060708`) and the ML-KEM-768 prekey from the 64-byte seed 0x42×64 (ID `1112131415161718`); `kemPublicSHA256` lets you check the 1,184-byte public key quickly. Both prekey signatures must verify with A's identity. Build the signed text from the contact IDs, the nonce (0x31×32) and the bundle as in [section 7 of the specification](protocol-specification.md#asking-for-keys-after-a-restore-211): it must equal `signedText` (1,885 characters), and `signature`, Ed25519 by A's seed 0x0A×32, must match exactly and verify. `askJSON` is B's request as JSON (compare as values).
 
+### `teamDepositToken` (2.2.0)
+
+Team deposit tokens as HQ Server derives them ([section 10 of the specification](protocol-specification.md#team-mailboxes-sealed-envelopes-and-tokens-220)). HQ Server's X25519 identity private key is 0x51×32; agents A `11111111-1111-4111-8111-111111111111` and B `22222222-2222-4222-8222-222222222222`; A's phone's device public key 0x61×32, B's 0x62×32 (used only as bytes here). Recompute `key` = HKDF-SHA-256(0x51×32, no salt, `dossier team deposit tokens v1`, 32) = `32a2097c…18bdb4c5`; then each direction's `macInputHex` (`dossier team deposit v1|` ‖ from ‖ `|` ‖ to ‖ `|` ‖ the sender's device key), `token` = HMAC-SHA-256(key, that input) and `tokenHash` = base64url without padding of SHA-256(token). A→B is `14214fa0…b3703fb2`, B→A `7717f8ee…ca199fa8`: they differ by direction.
+
+### `sealedTeamEnvelope` (2.2.0)
+
+A team envelope sealed as a whole to B of `contactIDs` ([section 10 of the specification](protocol-specification.md#team-mailboxes-sealed-envelopes-and-tokens-220)), with the ephemeral X25519 private key 0x21×32. The steps are those of `sealedEnvelope` with the label `Dossier team envelope 1` and the marker `DST1`, so `ephemeralPublic`, `shared` and `salt` are the same as there, and `key`, `aad`, `sealed` (226 bytes) and `blobBase64` differ. Open `sealed` with B's X25519 private key and get the plaintext back; it must not open with any other key, and must not open as a contact envelope (the label is bound into the key and the associated data).
+
 ## What isn't covered yet
 
 These are tested inside Dossier's engine with random keys, but have no fixed published vectors yet:
@@ -109,6 +119,7 @@ These are tested inside Dossier's engine with random keys, but have no fixed pub
 - the contact invite exchange (SPAKE2, the card keys and sealed cards);
 - bound (`"v": 2`) relay signatures, deposits by token, `/mailbox/mute` and invite-slot requests;
 - a full key notice sealed and deposited (the sealing is the same as `sealedEnvelope`), and the restore behaviour of 2.1.1 (no vector yet: it is behaviour, checked by Dossier's own tests);
+- 2.2.0's `edit`, `features` and `voice` fields and the edit rules (plain JSON fields inside the sealed body, and behaviour, checked by Dossier's own tests), and a team deposit by token as sent to a relay;
 - the backup file;
 - HQ Server's own storage formats (the project has vectors for them, but those formats aren't published here).
 

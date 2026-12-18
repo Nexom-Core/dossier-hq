@@ -1,6 +1,6 @@
 # Cryptographic design
 
-This document lists every algorithm, key and encrypted store in Dossier and how they fit together. It describes the iPhone and Android apps at 2.1.1 (iPhone build 21, Android version code 14), HQ Server 2.0.4 and NexomCore's relay as updated on 10 and 11 December 2026. Byte-level formats of requests and envelopes are in [protocol-specification.md](protocol-specification.md); fixed inputs and outputs are in [test-vectors.md](test-vectors.md); what each party can learn is in [threat-model.md](threat-model.md).
+This document lists every algorithm, key and encrypted store in Dossier and how they fit together. It describes the iPhone and Android apps at 2.2.0 (iPhone build 23, Android version code 16), HQ Server 2.2.0 and NexomCore's relay as updated on 10 and 11 December 2026 (unchanged by 2.2.0). Byte-level formats of requests and envelopes are in [protocol-specification.md](protocol-specification.md); fixed inputs and outputs are in [test-vectors.md](test-vectors.md); what each party can learn is in [threat-model.md](threat-model.md).
 
 All of Dossier's cryptography is in one engine, written in Rust, shared by the iPhone and Android apps and by HQ Server on every platform. The platform apps add only the wrapping of their secret stores at rest (see [Data at rest on phones](#data-at-rest-on-phones)). The relay is a separate, small server; it verifies signatures and hashes but holds no key that opens anything.
 
@@ -13,7 +13,7 @@ Conventions: `‖` is concatenation. Text labels are UTF-8 without a terminator.
 3. [The secure channel to HQ Server](#the-secure-channel-to-hq-server)
 4. [Pairing, moving to a new phone, and recovery](#pairing-moving-to-a-new-phone-and-recovery)
 5. [End-to-end messages](#end-to-end-messages)
-6. [Hidden notices in the message body (2.1.0, 2.1.1)](#hidden-notices-in-the-message-body)
+6. [Hidden notices in the message body (2.1.0, 2.1.1, 2.2.0)](#hidden-notices-in-the-message-body)
 7. [Contacts outside a team](#contacts-outside-a-team)
 8. [The relay](#the-relay)
 9. [Notes, passwords and files](#notes-passwords-and-files)
@@ -28,15 +28,15 @@ Conventions: `‖` is concatenation. Text labels are UTF-8 without a terminator.
 
 No custom primitive is used. The engine uses RustCrypto and dalek libraries.
 
-| Purpose | Algorithm | Library (version in 2.1.1) | Parameters |
+| Purpose | Algorithm | Library (version in 2.2.0) | Parameters |
 | --- | --- | --- | --- |
-| Authenticated encryption | ChaCha20-Poly1305 (RFC 8439) | `chacha20poly1305` 0.10.1 | 256-bit key, 96-bit nonce, 128-bit tag, with associated data. Nonces are random per seal unless a counter or a KDF gives them (channel frames, file chunks, ratchet and sender-key messages), or the key is used only once (a sealed contact envelope, nonce zero) |
+| Authenticated encryption | ChaCha20-Poly1305 (RFC 8439) | `chacha20poly1305` 0.10.1 | 256-bit key, 96-bit nonce, 128-bit tag, with associated data. Nonces are random per seal unless a counter or a KDF gives them (channel frames, file chunks, ratchet and sender-key messages), or the key is used only once (a sealed contact or team envelope, nonce zero) |
 | Key agreement | X25519 | `x25519-dalek` 2.0.1 | Every Diffie-Hellman output is checked to be contributory; an all-zero result is refused |
 | Post-quantum KEM | ML-KEM-768 (FIPS 203) | `ml-kem` 0.2.3 | Public key 1,184 bytes, ciphertext 1,088, shared secret 32; private keys kept as the 64-byte seed `d ‖ z` |
 | Signatures | Ed25519 | `ed25519-dalek` 2.2.0 | Identities, prekeys, sender keys, relay requests, answers to a request for keys (2.1.1) |
 | Password-authenticated key exchange | SPAKE2, Ed25519 group | `spake2` 0.4.0 | Adding a contact |
 | Key derivation | HKDF-SHA-256 | `hkdf` 0.12.4 | Labels listed per use |
-| MAC | HMAC-SHA-256 | `hmac` 0.12.1 | Double Ratchet and Sender Key chain steps |
+| MAC | HMAC-SHA-256 | `hmac` 0.12.1 | Double Ratchet and Sender Key chain steps; team deposit tokens (2.2.0) |
 | Hashing | SHA-256; SHA-512 | `sha2` 0.10.9 | Transcripts, IDs, verifiers, token hashes; SHA-512 only for safety numbers |
 | Passphrase stretching | PBKDF2-HMAC-SHA-256 | `pbkdf2` 0.12.2 | 600,000 rounds; only for HQ Server's recovery key and its optional key-file passphrase |
 | Two-factor codes | TOTP (RFC 6238), HMAC-SHA-1/256/512 | `sha1`, `sha2`, `hmac` | Generating codes the person stores; not used for Dossier's own security |
@@ -53,7 +53,7 @@ On the phones, the platform key stores add AES-256-GCM: Android Keystore (hardwa
 | Key | Type | Made | Opens or proves | Leaves HQ Server |
 | --- | --- | --- | --- | --- |
 | Vault key | 256-bit symmetric | Random, at first start | HQ Server's file index and stored files, its message store, agents' item backups, marks, contacts, photos; parent of the HQ Server notes key and message cache key | Only inside the HQ Server recovery key |
-| HQ Server identity key | X25519 | Random, at first start | HQ Server's side of every channel; copies sealed for HQ Server; parent of the state key, cards key, HQ Server messaging identity and HQ Server ML-KEM key; HQ Server's peer ID is derived from it | Public half in pairing codes; private half only in the recovery key |
+| HQ Server identity key | X25519 | Random, at first start | HQ Server's side of every channel; copies sealed for HQ Server; parent of the state key, cards key, HQ Server messaging identity, HQ Server ML-KEM key and (2.2.0) the team deposit token key; HQ Server's peer ID is derived from it | Public half in pairing codes; private half only in the recovery key |
 | Relay identity | Ed25519 seed | Random, at first start | Signs HQ Server in to relays and accepts sessions; its relay ID is base64url(SHA-256(public key)) | Public half to relays; private half only in the recovery key |
 | HQ Server prekeys | X25519 ring and ML-KEM-768 ring | Random, weekly | HQ Server's signed prekeys | Public halves in its bundle |
 | HQ Server sender key | 32-byte chain key, Ed25519 signing seed, random 32-bit key ID | Random; replaced when an agent it was given to is removed | HQ Server's broadcasts to every agent | Chain key and public signing key, to each agent inside a ratcheted message |
@@ -66,13 +66,14 @@ On the phones, the platform key stores add AES-256-GCM: Android Keystore (hardwa
 | --- | --- | --- | --- | --- |
 | Device key | X25519 | Random at setup; replaced every 90 days or on request | The phone's side of the channel to HQ Server; protocol 1 messages; parent of the team mailbox key | Public half to HQ Server, which lists it to its agents |
 | Replaced device keys | X25519 | At each replacement | Opening protocol 1 messages sealed before; up to 10 kept | Never |
-| Identity | Ed25519 seed ‖ X25519 private key (64 bytes) | Random at setup | Who the agent is to other agents and to contacts; signs prekeys and answers to a request for keys; its X25519 half opens contact envelopes sealed to it (2.1.1) | Public half (64 bytes) in its bundle and contact card; private half only in a move package or backup file |
+| Identity | Ed25519 seed ‖ X25519 private key (64 bytes) | Random at setup | Who the agent is to other agents and to contacts; signs prekeys and answers to a request for keys; its X25519 half opens contact envelopes (2.1.1) and team envelopes (2.2.0) sealed to it | Public half (64 bytes) in its bundle and contact card; private half only in a move package or backup file |
 | X25519 prekeys | Ring | Weekly | The signed prekey (and, for older peers, the protocol 1 message key) | Public half in its bundle. From 2.1.1 a key given to a contact (in a card or a notice) is kept as long as the agent is (see [Key rotation](#key-rotation)) |
 | ML-KEM-768 prekeys | Ring of seeds | Weekly | The signed post-quantum prekey | Public half in its bundle; kept like the X25519 prekey once given to a contact |
 | Agent key | 256-bit symmetric | Random at setup | Parent of the owner key: notes, passwords, codes, contacts, marks, classified file entries | Wrapped by the Recovery Code on HQ Server; inside a move code or backup file, sealed |
 | Phone vault key (2.0.0) | 256-bit symmetric | Random | The index of the agent's files and photos kept on the phone | Only in a backup file |
 | Contact mailbox seed (2.0.0) | 32 random bytes, used as an Ed25519 seed | Random | The agent's mailbox for contacts on its relay | Public key in its contact card; seed only in a move package or backup file |
 | Deposit tokens (2.0.0) | 32 random bytes per contact, each way | At the invite exchange | Permission to deposit into a contact's mailbox | The token this phone made, to that one contact (in its card); its SHA-256, to this phone's relay |
+| Team deposit tokens (2.2.0) | 32 bytes per ordered pair of agents, derived by HQ Server | Not made by the phone: HQ Server lists them | Permission to deposit into a teammate's relay mailbox | Received from HQ Server: the token for writing to each teammate, and the SHA-256 of each teammate's token for writing here, which it registers with its relay |
 | Recovery Code secret | 16 random bytes | When the person turns recovery on | See [Recovery Code](#recovery-code) | Shown once to the person. Kept on the phone only when there is no HQ Server, to seal backup files |
 | Messaging state | — | — | Kept messages, ratchet sessions, pins, held messages, sender keys received | Only inside a move package or backup file |
 
@@ -105,6 +106,8 @@ All HKDF-SHA-256, 32 bytes unless stated.
 | Contact card keys, one per direction | Contact invite key, used directly as the HKDF pseudorandom key | — | `inviter card`; `guest card` |
 | Backup file key | Recovery Code secret | The file's 16-byte salt | `dossier backup file v1` ‖ the file's 41-byte header |
 | Sealed contact envelope key (2.1.1) | X25519(ephemeral, recipient's identity X25519 key) | ephemeral public ‖ recipient's identity X25519 public | `Dossier contact envelope 1` (capital D) |
+| Sealed team envelope key (2.2.0) | X25519(ephemeral, recipient's identity X25519 key) | ephemeral public ‖ recipient's identity X25519 public | `Dossier team envelope 1` (capital D) |
+| Team deposit token key (2.2.0) | HQ Server identity key (private) | none | `dossier team deposit tokens v1` |
 
 The label `dossier message v2` belongs to protocol 1's prekey form, not to protocol 2.
 
@@ -123,7 +126,7 @@ Passphrase-based keys (not HKDF): HQ Server's recovery key and, optionally, each
 | Guest secret | 32 random bytes | One invite (the relay keeps its hash to know the guest) |
 | File key in a message | 32 random bytes | As long as the message |
 | File fetch token (contacts) | 32 random bytes | Until the file is fetched (once) or 30 days |
-| Sealed envelope ephemeral key (2.1.1) | X25519 | One envelope |
+| Sealed envelope ephemeral key (2.1.1; team envelopes 2.2.0) | X25519 | One envelope |
 | Nonce of a request for keys (2.1.1) | 32 random bytes | Until that contact answers it; the same nonce is sent with every repeat of the request |
 
 ### Hierarchy
@@ -134,6 +137,7 @@ HQ Server identity key (X25519)
   ├─ cards key ───────────────────── contact cards
   ├─ HQ Server messaging identity ── protocol 2 with agents
   ├─ HQ Server ML-KEM-768 key ────── hybrid copies sealed for HQ Server
+  ├─ team deposit token key ──────── a token per ordered pair of agents (2.2.0)
   └─ (itself) ────────────────────── channels; protocol 1; classical copies sealed for HQ Server
 Vault key
   ├─ store subkeys ───────────────── file index, messages, item backups, marks, contacts
@@ -148,7 +152,7 @@ Device key
   ├─ (itself) ────────────────────── channel to HQ Server; protocol 1
   └─ team mailbox key (Ed25519)
 Identity (Ed25519 + X25519) ── signs prekeys ── PQXDH ── Double Ratchet sessions (team and contacts)
-  ├─ X25519 half ─────────────────── opens contact envelopes sealed to it (2.1.1)
+  ├─ X25519 half ─────────────────── opens contact (2.1.1) and team (2.2.0) envelopes sealed to it
   └─ Ed25519 half ────────────────── signs answers to a request for keys (2.1.1)
 Contact mailbox seed (Ed25519) ───── contacts' mailbox; invite slots; mute requests; contacts' GIF searches
 Recovery Code secret
@@ -295,16 +299,26 @@ Used only when a team recipient publishes no bundle, or this side has no identit
 - The sender seals the file under a fresh random 32-byte key, in 256 KB chunks. Chunk nonce = 4 zero bytes ‖ chunk index (u64, big-endian). Associated data = `dossier file v1|<FILE ID>|<index>|last` or `…|more`, so a file can't be reordered, cut short or mixed with another.
 - The key, name, size, type and view-once flag travel only in the sealed body. On receipt the name is reduced to one safe file name before any path is built with it.
 - In a team, HQ Server stores the sealed bytes, serves them only to that message's sender and readers, and deletes them with the message. With contacts, see [Files between contacts](#files-between-contacts).
+- **Voice messages (2.2.0)** are files like any other (AAC in an M4A file, named `Voice message.m4a`), sealed and sent the same way. Inside the sealed body the file also carries `voice`: its length in seconds, as the sender says. The sending engine refuses a recording over 300 seconds or 4 MiB; a received one claiming more, or larger than 4 MiB, is shown as a plain file. **Listen once** is the view-once flag on a voice message, offered only to one agent or contact whose app says it plays voice messages (never a group, everyone or HQ Server).
 
 ### SOS, deletes and expiry
 
-- **SOS:** a message whose body carries latitude, longitude, accuracy and time, marked urgent. With HQ Server it goes to HQ Server; when HQ Server is unreachable, it is also sealed for each other agent and deposited in their relay mailboxes with an urgent wake. It also goes to the contacts the person chose as SOS contacts.
+- **SOS:** a message whose body carries latitude, longitude, accuracy and time, marked urgent. With HQ Server it goes to HQ Server; when HQ Server is unreachable, it is also sealed for each other agent and deposited in their relay mailboxes with an urgent wake. From 2.2.0 its envelope is sealed as a whole like other team deposits, but it is still signed with the sending phone's mailbox key rather than written with a token (see [Sealed team envelopes and deposit tokens](#sealed-team-envelopes-and-deposit-tokens-220)). It also goes to the contacts the person chose as SOS contacts.
 - **Delete for everyone and expiry:** the copies are deleted (HQ Server deletes the envelope; phones drop theirs; with contacts, a hidden `deletes` notice). This is deletion, not cryptographic erasure: a reader keeps what it already decrypted.
 - **View once** is enforced by the recipient's app; the file key is wiped from the phone once opened.
 
+### Edits (2.2.0)
+
+- Only a message's sender can change its text (a message, or a file's caption), within **15 minutes** of sending. Not an SOS, a view-once file, a hidden notice, or a message that was deleted or has expired.
+- The edit is a hidden notice: a body with empty `text` and `edit = {to: message ID, text: new text, at: when}`, sealed in the same conversation as any message (the Double Ratchet between two parties, the sender's chain in a group). It carries the edited message's expiry, so it goes when the message does. It never notifies: between contacts and through the relay it is deposited without a wake, and through HQ Server its envelope carries `quiet: true` in clear, so HQ Server sends no push for it. HQ Server learns from that flag that an envelope is an edit, not its text.
+- The receiving phone applies an edit only if the edit's sender is the message's sender, in the same conversation, the message can still take edits, `at` is no more than 2 minutes before the message's `sentAt` and no more than 15 + 2 minutes after it (both times are the sender's clock), and `at` is later than any edit already applied. The new text follows the same rules as a message: trimmed, cut to the length limit, and not empty unless there is a file.
+- **No history.** The edited text replaces the old one in the phone's kept copy; only the latest text and when it was edited are kept. HQ Server does the same in its own conversations. For messages between agents, HQ Server (and the relay while HQ Server is away) holds the sealed original and the sealed edit until they expire or are deleted; it can open neither.
+- An edit that arrives before its message is held, at most 200 and at most a day, and applied when the message comes; never to a message deleted or gone here.
+- Edit is offered only when every recipient's app says it understands edits (`features`, below). The window is a rule for honest apps, not a security boundary: anyone can always send a new message.
+
 ## Hidden notices in the message body
 
-Conversations with contacts carry control information as fields of the same sealed message body, in ordinary protocol 2 envelopes. A notice is indistinguishable from a message by its encryption; the relay can tell them apart only by their size, timing and the fact that notices never ask to wake the phone (see the [threat model](threat-model.md#nexomcores-relay-and-its-operator)). From 2.1.1 the whole envelope is also sealed between phones that both open sealed envelopes ([Sealed contact envelopes](#sealed-contact-envelopes-211)).
+Conversations with contacts carry control information as fields of the same sealed message body, in ordinary protocol 2 envelopes. From 2.2.0 team conversations carry `edit` the same way. A notice is indistinguishable from a message by its encryption; the relay can tell them apart only by their size, timing and the fact that notices never ask to wake the phone (see the [threat model](threat-model.md#nexomcores-relay-and-its-operator)). From 2.1.1 the whole envelope is also sealed between phones that both open sealed envelopes ([Sealed contact envelopes](#sealed-contact-envelopes-211)).
 
 | Body field | Meaning | Since |
 | --- | --- | --- |
@@ -318,6 +332,8 @@ Conversations with contacts carry control information as fields of the same seal
 | `seen` | List of the other side's message IDs read here (read ticks) | 2.1.0 |
 | `seals` | `true`: this phone opens envelopes sealed as a whole, so they may be sent to it that way. Carried on every message a 2.1.1 phone sends to a contact, and on a hidden notice sent once to each contact that didn't get a 2.1.1 card from it | 2.1.1 |
 | `keys` | The sender's current signed prekey bundle, sent with that notice. The receiver keeps it as the bundle to start a new session from; the sender keeps those prekeys for as long as the agent exists | 2.1.1 |
+| `edit` | `{to: message ID, text, at}`: the sender changed the text of one of its own messages (see [Edits](#edits-220)). Contacts and team | 2.2.0 |
+| `features` | What the sender's app can do: `edits`, `voice`. Carried on every message to a contact (as `seals` is), in the card, and in a one-off hidden notice to each contact not yet told; the receiver keeps at most 16 names of at most 32 characters. Team phones tell HQ Server instead (see [Sealed team envelopes and deposit tokens](#sealed-team-envelopes-and-deposit-tokens-220)) | 2.2.0 |
 
 Rules the receiving phone enforces:
 
@@ -356,7 +372,7 @@ Each agent has one mailbox for contacts on one relay (NexomCore's unless the bui
 
 **Guessing:** A sends nothing that depends on the key before B's card opens, and the slot takes one guest, so someone with the link but not the code, or a relay playing either side, gets one online guess per invite (one in a million). A QR secret (256 bits) can't be guessed.
 
-**Card:** `{name (1–40 characters), photo? (≤ 64 KB), identity (64 bytes), bundle?, relay (ws:// or wss://), mailbox (32-byte public key), token (32 bytes), seals?}`. `seals: true` (2.1.1) says the phone opens sealed envelopes; a 2.1.1 phone also keeps the prekeys of the bundle it puts in its card for as long as the agent exists. Photos are decoded at most 512 pixels on a side and refused above 20,000.
+**Card:** `{name (1–40 characters), photo? (≤ 64 KB), identity (64 bytes), bundle?, relay (ws:// or wss://), mailbox (32-byte public key), token (32 bytes), seals?, features?}` (`features` from 2.2.0). `seals: true` (2.1.1) says the phone opens sealed envelopes; a 2.1.1 phone also keeps the prekeys of the bundle it puts in its card for as long as the agent exists. Photos are decoded at most 512 pixels on a side and refused above 20,000.
 
 ### Deposit tokens
 
@@ -443,13 +459,46 @@ Used when HQ Server is unreachable. A team mailbox's key is derived from the dev
 - **Deposit** (sender) signs `deposit|<ts>|<nonce>|<to>|<base64url(SHA-256(blob))>|<wake or ->` and is refused unless the sender's key is on the owner's allow list.
 - **Acknowledge** (owner) signs `ack|<ts>|<nonce>|<ids>`; acknowledged items are deleted.
 
+Before 2.2.0 every team deposit was the envelope in clear (agent IDs, times, flags; on a session's first messages the sender's identity key), signed with the sending phone's mailbox key, so the relay could also link one phone to every mailbox it writes to. 2.2.0 changes that between up-to-date phones, below.
+
+### Sealed team envelopes and deposit tokens (2.2.0)
+
+**Tokens.** HQ Server derives one token for each ordered pair of agents, bound to the sending phone's current device key:
+
+```text
+K           = HKDF(ikm = HQ Server identity key (private), no salt, info = "dossier team deposit tokens v1", 32 bytes)
+token(a→b)  = HMAC-SHA-256(K, "dossier team deposit v1|" ‖ a ‖ "|" ‖ b ‖ "|" ‖ device public key of a's phone)
+```
+
+`a` and `b` are agent IDs as uppercase UUIDs. Nothing is stored: the tokens are the same after HQ Server restarts, differ per pair and direction and between HQ Servers, and change when a phone's device key changes (a move, a Recovery Code restore, a replaced key), so a replaced phone can't write with what it kept. If HQ Server's identity key ever changed, every token would change with it.
+
+**Who gets them.** A phone says it takes sealed team deposits with `seals: true` in its `setMailbox` request; HQ Server keeps that per device. Only between two phones that have said so does HQ Server's peer list carry, for each such teammate, `depositToken` = token(me→teammate), and `myTokens` = base64url(SHA-256(token(teammate→me))) for each such teammate. `mySeals` tells a phone whether HQ Server has it on record (it says so again if not). Tokens are never sent to anyone but the two phones of the pair, and never reach the app's screens.
+
+**Depositing.** To a teammate with a token, a phone seals the whole envelope to the teammate's identity, as contacts' envelopes are sealed but with its own label, so a team envelope can't be replayed into a contact's mailbox or the other way round:
+
+```text
+key    = HKDF(salt = e.public ‖ R, ikm = X25519(e, R), info = "Dossier team envelope 1", 32 bytes)
+aad    = "DST1" ‖ e.public ‖ R
+sealed = "DST1" ‖ e.public (32) ‖ ChaCha20-Poly1305(key, nonce = 12 zero bytes, envelope JSON, aad)
+```
+
+`R` is the X25519 half of the teammate's identity from its bundle in HQ Server's list. It is deposited with the token, unsigned, as contacts' deposits are. Only where a relay doesn't take the token (a relay older than 2.0, or the teammate hasn't yet registered its tokens) does it fall back to a deposit signed with the phone's mailbox key, still sealed; a deposit the relay refuses (403), or can't take because the mailbox is full or the relay is busy, waits instead, so the fallback can't be forced by a refusal. Hidden notices and edits are deposited without a wake.
+
+**SOS (a deliberate choice).** A team SOS through the relay is sealed the same way but deposited signed with the sending phone's mailbox key, as before, so it always wakes the phone (urgent wakes by token are limited to 3 an hour per token). For this each phone still registers its teammates' mailbox keys in its allow list, so the relay still learns which phones are in one team, and which phone sent an SOS to which mailbox. Ordinary messages between up-to-date phones are not linked to a phone's key.
+
+**Collecting.** A phone registers both its allow list and the token hashes from `myTokens` in its signed collect. A deposit beginning with `DST1` is opened with the phone's identity; while the identity can't be read (locked after a restart), sealed deposits are left on the relay for later. A deposit that can't be decoded, opened or read as an envelope is deleted. What opens is then checked exactly as before: from a known agent, to this phone, and it must open in the ratchet against that agent's pinned identity, so a token alone can't forge anything. When an agent is removed, HQ Server stops listing its tokens and each phone's next collect registers the list without them, so the relay refuses that agent's token.
+
+**Compatibility.** With an older app on either side, or an HQ Server before 2.2.0 (which hands out no tokens), team deposits are as before: in clear and signed with the phone's mailbox key. The relay is unchanged.
+
+**What HQ Server passes on (2.2.0).** In `setMailbox` a phone also says what its app can do (`features`: `edits`, `voice`). HQ Server keeps at most 16 short plain names per device and lists them to the other phones as each peer's `features`; for itself it lists `edits` and `voice`. Edit and listen once are offered only when the other side lists the feature.
+
 ### Contacts' mailboxes
 
-- **Collect** signs `collect|<ts>|<nonce>|<push or ->|-|<sorted token hashes>`: the owner registers the hashes of the tokens it gave its contacts, replacing the list each time. From 2.1.1 the owner acknowledges (so deletes) every deposit it can't read, as above.
+- **Collect** signs `collect|<ts>|<nonce>|<push or ->|-|<sorted token hashes>`: the owner registers the hashes of the tokens it gave its contacts, replacing the list each time. (A team mailbox's collect from 2.2.0 sends its allow list and its team token hashes together.) From 2.1.1 the owner acknowledges (so deletes) every deposit it can't read, as above.
 - **Deposit** by token, as above.
 - **Mute** (from 2.1.0): the owner signs `mute|<ts>|<nonce>|<sorted, comma-joined SHA-256 hashes of the muted contacts' deposit tokens>` and sends the list. Each request replaces the whole list. The relay stores it with the mailbox and drops a hash when its token leaves the token list. A deposit by a muted token with a `message` wake is stored and counted in the badge but sends no notification; an `urgent` wake always notifies. The phone sends the list when it changes and when Dossier starts (if anyone was ever muted), and retries after 10 minutes if the relay refused or couldn't be reached.
 
-**Urgent wakes** (from 10 December 2026 on NexomCore's relay): a deposit by token with an `urgent` wake wakes the phone at most 3 times per contact token per clock hour; past that it is kept and delivered but wakes nobody. Otherwise an `urgent` flag, which a modified app can put on any message, would get round Mute without limit. Team deposits aren't limited this way.
+**Urgent wakes** (from 10 December 2026 on NexomCore's relay): a deposit by token with an `urgent` wake wakes the phone at most 3 times per contact token per clock hour; past that it is kept and delivered but wakes nobody. Otherwise an `urgent` flag, which a modified app can put on any message, would get round Mute without limit. Team deposits signed with a phone's key (older apps, and every team SOS) aren't limited this way; team deposits by token are.
 
 **Limits** that bear on security: 96 KB per item; for contacts, nothing is dropped: past 500 messages or 16 MB waiting per contact, or 2,000 messages or 64 MB per mailbox, the relay answers "mailbox full" and the sender keeps the message; 60 deposits a minute per contact; items kept at most 30 days; a mailbox nobody collects for 30 days is dropped (a year for one with contacts' tokens); 120 requests a minute and 20 new mailboxes an hour per address (an IPv6 address counts by its /64). Team mailboxes: 50 waiting and 20 a minute per sender, 200 items and 4 MB per mailbox (the busiest sender's oldest makes room).
 
@@ -538,6 +587,11 @@ The engine keeps a phone's secrets and data through the app's secret store. Ever
 
 Kept messages (the only copy of protocol 2 history), ratchet sessions including skipped message keys, pins, held envelopes, sender keys received, items, contacts and their conversations, drafts.
 
+### Voice recordings and search (2.2.0)
+
+- A voice message is recorded into a folder in the app's own temporary storage (on iPhone with file protection Complete; on Android the app's cache), never the photo library or shared storage. It is deleted once it has been sealed and sent, or when recording is cancelled; one that couldn't be sent is kept to try again; anything left when the app stopped is deleted the next time. The microphone is used only while recording.
+- Search reads only what the phone already holds (team messages in memory, contacts' sealed store read as for showing). Nothing is sent anywhere, no index is written, and queries aren't kept. Classified contacts and agents are left out unless the person unlocks them for that search with Face ID, a fingerprint or the phone's lock. An edited message is found only by its latest text; view-once files' names aren't searched.
+
 ## Backups
 
 ### Backup to HQ Server (with a team)
@@ -592,6 +646,9 @@ From 2.1.1, whenever a phone takes its conversations from a backup file, a move 
 | Message between contacts, its files and hidden notices | Sender: its own kept copy | — | Only that contact | — |
 | Sealed contact envelope (2.1.1): who it's from and to, times, ratchet header | Sender | — | Only that contact | — (before 2.1.1, and with 2.1.0 contacts: readable, though the body isn't) |
 | Request for keys and its answer (2.1.1) | Yes | — | Only that contact | — |
+| Sealed team envelope through the relay (2.2.0): agent IDs, times, flags, ratchet header | Sender | — (it never receives these; HQ Server gets its own copy of a team message directly) | Only the recipient | — (before 2.2.0, and with older apps or HQ Server: readable, though the body isn't) |
+| Edit of a message (2.2.0) | Sender | Only if it can read the message (its own conversations, groups it's in) | The message's readers | — |
+| Voice message (2.2.0) | Sender and recipient | — (stores it sealed in a team) | Only the recipient | — (stores it sealed for contacts) |
 | Message or SOS to HQ Server | Sender's kept text | Yes | — | — |
 | SOS to contacts | Sender's kept text | — | Each SOS contact | — |
 | HQ Server's broadcast | — | Yes | Every agent given the chain (or a protocol 1 copy) | — |
@@ -625,4 +682,5 @@ From 2.1.1, whenever a phone takes its conversations from a backup file, a move 
 | iPhone 2.0.4, Android 2.0.3 | Agents can change their name; contacts are told with a hidden `renamed` notice |
 | 2.1.0 (iPhone and Android) | Replies carry only the message ID; reactions; delivered and read ticks as hidden notices, with read ticks optional and not recorded while off; no receipts for blank messages or ones expiring within a minute; hidden notices never wake the other phone or count in its badge; mute through a signed relay request (SOS still notifies); favourite and classified contacts and unsent drafts kept sealed on the phone only (drafts not in backups); Android keeps decrypted values in memory only while the phone is unlocked |
 | NexomCore's relay, 10 and 11 December 2026 | Urgent wakes limited to 3 per contact per hour; an upload cut short gives back its room; idle connections kept 65 seconds |
+| 2.2.0 (iPhone build 23, Android version code 16, HQ Server 2.2.0) | Team envelopes through the relay sealed as a whole (`DST1`, `Dossier team envelope 1`) and written with per-pair deposit tokens derived by HQ Server, between up-to-date phones; a team SOS still signed with the phone's key; edits as a hidden `edit` notice (15 minutes, no history, never notifying); `features` in contact cards and bodies and in `setMailbox`; voice messages as sealed files with `voice` (300 seconds, 4 MiB), listen once as view once; search on the phone only |
 | 2.1.1 (iPhone build 21, Android version code 14) | Contact envelopes sealed as a whole between phones that both open them (`seals` in the card and in message bodies); a restore (backup file, move, iPhone device backup via the install mark) never sends on old chains, renews group chains, shows waiting messages as not sent and empties the outbox; contacts whose kept keys may be gone are asked for signed current keys, with messages held meanwhile (a day at most for contacts not known to run 2.1.1); prekeys given to contacts kept as last-resort keys; a relay's refusal shows "not delivered" instead of "removed you"; iPhone keeps contacts' data in sealed files behind Face ID, and the gallery's key needs Face ID; Android overwrites values it drops from memory; undecodable or unopenable deposits deleted on collect; invite codes by rejection sampling; connecting to HQ Server later uses a fresh device key; a self-hosted contact relay setting kept in backup files and moves |

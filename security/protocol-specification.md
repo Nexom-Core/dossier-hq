@@ -1,6 +1,6 @@
 # Dossier protocol specification
 
-This document describes what Dossier's apps, HQ Server and relays send each other, precisely enough to check the design or write a compatible implementation. It describes the apps from **2.1.1** (iPhone 2.1.1 build 21, Android 2.1.1 version code 14), HQ Server 2.0.4 and NexomCore's relay as updated on 10 and 11 December 2026, and says where something was added in an earlier version.
+This document describes what Dossier's apps, HQ Server and relays send each other, precisely enough to check the design or write a compatible implementation. It describes the apps from **2.2.0** (iPhone 2.2.0 build 23, Android 2.2.0 version code 16), HQ Server 2.2.0 and NexomCore's relay as updated on 10 and 11 December 2026 (2.2.0 didn't change the relay), and says where something was added in an earlier version.
 
 The source code isn't public. Everything here was checked against the code of those versions. For why the design is the way it is, and what it protects against, see [threat-model.md](threat-model.md) and [cryptographic-design.md](cryptographic-design.md). Known inputs and outputs to test an implementation against are in [test-vectors.md](test-vectors.md).
 
@@ -99,8 +99,9 @@ Every message, visible or hidden, travels in an envelope. The **envelope is not 
 | `attachment` | UUID, optional | The ID of the file the message carries |
 | `viewOnce` | bool, optional | Its file opens once |
 | `seenBy`, `opened` | optional | Set by HQ Server only (read state of broadcasts; a view-once file was opened) |
+| `quiet` | bool, optional | **2.2.0**, team: an edit, not a new message. HQ Server sends no push for it. Set by the sender, in clear to HQ Server |
 
-So whoever carries an envelope sees who it's from and to (as these IDs), when it was sent, when it expires, whether it's an SOS, whether it has a file and whether that file is view-once, and its size. In the first messages of a conversation the PQXDH header also carries the sender's public identity (below). This is what HQ Server sees of team messages, and what a relay sees of team messages left in relay mailboxes. **Between contacts, from 2.1.1**, a phone seals the whole envelope to a contact that said it opens sealed envelopes ([section 7](#7-contacts-mailboxes-delivery-and-receipts)), and the relay then sees none of these fields.
+So whoever carries an envelope sees who it's from and to (as these IDs), when it was sent, when it expires, whether it's an SOS, whether it has a file and whether that file is view-once, and its size. In the first messages of a conversation the PQXDH header also carries the sender's public identity (below). This is what HQ Server sees of team messages, and what a relay saw of team messages left in relay mailboxes before 2.2.0 (and still sees with older apps or an older HQ Server). **Between contacts, from 2.1.1**, a phone seals the whole envelope to a contact that said it opens sealed envelopes ([section 7](#7-contacts-mailboxes-delivery-and-receipts)), and the relay then sees none of these fields. **Between team phones through the relay, from 2.2.0**, the same is done with the team label ([section 10](#team-mailboxes-sealed-envelopes-and-tokens-220)).
 
 **Context.** Every seal binds the envelope's metadata as associated data:
 
@@ -193,10 +194,12 @@ The sealed plaintext is the JSON of a body. `text` is always written; every othe
 | `seen` | [UUID] | **2.1.0** | hidden | These were read (the conversation was on screen). At most 500 IDs per notice. |
 | `seals` | bool | **2.1.1** | hidden | `true`: the sender's phone opens envelopes sealed as a whole; send to it that way from now on. A 2.1.1 phone puts it on every message to a contact. |
 | `keys` | object | **2.1.1** | hidden | The sender's current prekey bundle ([section 3](#3-identities-prekeys-and-safety-numbers)). Kept only if its `identity` is the sender's pinned identity and both signatures verify; a new session to the sender then starts from it. Sent once per contact, with `seals`, in an otherwise empty notice. |
+| `edit` | object | **2.2.0** | changes a message | `{to: UUID, text: string, at: date}`: the sender changed the text of its message `to` at `at` (the sender's clock). Contacts and team. Rules below. |
+| `features` | [string] | **2.2.0** | hidden | What the sender's app can do: `edits`, `voice`. Contacts: on every message (and once in an otherwise empty notice); the reader keeps at most 16 names of at most 32 characters. Team phones say it in `setMailbox` instead ([section 11](#11-hq-server-the-connection-and-its-requests)). |
 
-**Hidden notices** are ordinary sealed messages whose `text` is empty and that carry one of `deletes`, `opened`, `removed`, `renamed`, `reaction`, `received`, `seen` or (2.1.1) `seals` with `keys`. Nothing new is visible to the relay: a notice is an envelope like any other. It is deposited without a wake-up (`wake` absent), so it never notifies the other phone; a relay can tell that a deposit without a wake-up is not a new visible message.
+**Hidden notices** are ordinary sealed messages whose `text` is empty and that carry one of `deletes`, `opened`, `removed`, `renamed`, `reaction`, `received`, `seen`, (2.1.1) `seals` with `keys`, or (2.2.0) `edit` or `features`. Nothing new is visible to the relay: a notice is an envelope like any other. It is deposited without a wake-up (`wake` absent), so it never notifies the other phone; a relay can tell that a deposit without a wake-up is not a new visible message.
 
-**How a contact's phone handles a body.** First, from any body that opens (2.1.1): `seals: true` marks the contact as opening sealed envelopes, and a valid `keys` replaces the bundle kept for it. Then, in this order (the first that applies; the rest of the body is ignored):
+**How a contact's phone handles a body.** First, from any body that opens: `seals: true` marks the contact as opening sealed envelopes (2.1.1), and `features` replaces what the contact's app is known to do (2.2.0). If the body has `edit`, it is applied or held (below) and nothing else in it is read. Otherwise a valid `keys` replaces the bundle kept for it (2.1.1). Then, in this order (the first that applies; the rest of the body is ignored):
 
 1. `removed` is `true` → the contact removed us.
 2. `renamed` → their name changes here, with a note.
@@ -207,6 +210,15 @@ The sealed plaintext is the JSON of a body. `text` is always written; every othe
 7. Otherwise, if `text` isn't empty or there's a `file`, it's a new message.
 
 Every notice acts only within the conversation with the contact whose identity opened it.
+
+**Edits (from 2.2.0).** A sender may edit the text of a message it sent (a text, or a file's caption) for 15 minutes (900 seconds) after `sentAt`; the app offers Edit only then, and only when every recipient's app lists `edits` (a contact's card or `features`; a teammate's `features` in HQ Server's peer list; in a group, every member). An edit is a body with empty `text` and `edit`, sealed in the same conversation as a message would be, with the same expiry as the message it changes, deposited without a wake. In a team, its envelope has `quiet: true`. The reader applies it only if:
+
+- the message `to` is here, from the same sender, in the same conversation, and still takes edits: not an SOS, a view-once file, a hidden notice, Dossier's own note, a message that never reached them, or one that was deleted or has expired;
+- `sentAt − 120 ≤ at ≤ sentAt + 900 + 120` (seconds; both are the sender's clock);
+- `at` is later than the last edit applied to that message;
+- the new text, trimmed and cut to the length limit, isn't empty, unless the message has a file.
+
+Then the message's text is replaced and it is marked edited; the old text isn't kept. An edit for a message not here yet is held (at most 200, at most 24 hours) and applied when the message arrives, never to one deleted or gone. An edit never notifies.
 
 **Receipts (from 2.1.0).**
 
@@ -390,6 +402,7 @@ The sealed file is the sealed chunks one after another (each but the last is 262
 | `viewOnce` | Optional ([section 9](#9-deleting-expiry-and-view-once)) |
 | `relayFile`, `fetch` | Contacts only: the file's ID in the relay's file store, and the 32-byte fetch token |
 | `look` | Contacts only, optional (from iPhone 2.0.4 / Android 2.0.3): `{preview, width, height, seconds?}`, a photo's or video's small picture shown while the file comes |
+| `voice` | Optional (**2.2.0**): a voice message's length in seconds, as the sender says. The file is AAC in M4A, named `Voice message.m4a`, type `audio/mp4`. The sender's engine refuses more than 300 seconds or 4 MiB (4,194,304 bytes); a reader shows a file with `voice` as a voice message only if its length is above 0 and at most 301 seconds (rounding) and its size at most 4 MiB, otherwise as a plain file. An older app sees an ordinary audio file |
 
 `look.preview` is a JPEG of at most 24 KiB; `width` and `height` 1 to 20,000; `seconds` (a video's length) finite and 0 to 1,000,000. It travels **inside the sealed body**, so only the reader sees it; anything else is dropped, and it is never sent or kept for a view-once file. On the phone it is kept apart from the message, sealed like a file (chunk format above, same file ID) with its own key `SHA-256("dossier preview" ‖ k)`.
 
@@ -405,7 +418,7 @@ In contact chats, apps show a picture without being asked only if its bytes are 
 
 **Expiry.** `expiresAt` is bound into every seal, so a carrier can't change it. Each phone deletes an expired message, and its file, the next time it reads its messages; HQ Server deletes expired team messages and their files. Both phones must honour it; a modified app need not.
 
-**View once.** Only photos, videos and PDFs (a media type `image/…`, `video/…` or `application/pdf`, or one of the extensions `jpg jpeg png heic heif gif webp mov mp4 m4v pdf`). The body's `file.viewOnce` and the envelope's `viewOnce` are `true`.
+**View once.** Only photos, videos and PDFs (a media type `image/…`, `video/…` or `application/pdf`, or one of the extensions `jpg jpeg png heic heif gif webp mov mp4 m4v pdf`), and from 2.2.0 voice messages ("listen once"; only to one agent or contact whose app lists `voice`, never a group, everyone or HQ Server). The body's `file.viewOnce` and the envelope's `viewOnce` are `true`.
 
 - The sender's phone doesn't keep the file and can't open it.
 - The reader opens it once, in Dossier's own viewer (no share, no save, screenshots blocked where the system allows). Then the sealed copy is deleted from the phone, the reader's app wipes the decrypted copy when the viewer closes, and an `opened` notice goes back (contacts) or `openedOnce` is sent to HQ Server, which deletes its copy at once.
@@ -460,7 +473,7 @@ where:
 | `ack` | `{"ok": true}`; the relay deletes those items |
 | `mute` | `{"ok": true}`; 410 if the mailbox isn't known. Replaces the whole muted list. An older relay answers 404; the app tries again later and nothing else depends on it. |
 | `deposit` (contact) | Unsigned: `{"to": "<mailbox name>", "token": "<32 bytes, base64url>", "blob": "<base64 of the envelope JSON>", "wake"?: "message" or "urgent"}`. Answers as in [section 7](#7-contacts-mailboxes-delivery-and-receipts). |
-| `deposit` (team) | Signed, as above; refused (403) unless the owner allowed `from`. |
+| `deposit` (team) | Signed, as above; refused (403) unless the owner allowed `from`. From 2.2.0, between up-to-date phones, a team deposit is instead unsigned and by token, exactly as a contact's (below). |
 
 A contact's deposit is never dropped by the relay to make room: past the limits it's refused (507) and the sender keeps it. A deposit by token with `wake: "urgent"` wakes the owner's phone at most 3 times per token per clock hour (NexomCore's relay from 10 December 2026; an operator can change the number); past that it's kept and counted but wakes nobody. Muting doesn't stop those 3. A team sender's oldest messages make room instead. A deposit with a wake-up wakes the owner's phone through Apple or Google with a fixed, generic alert, and the number of visible items waiting as the iPhone's icon count; a hidden notice (no wake) isn't counted.
 
@@ -517,6 +530,28 @@ The relay then passes every WebSocket message between the two unchanged; what pa
 
 When HQ Server can't be reached, team members leave sealed envelopes in each other's mailboxes. A team member's mailbox key is the Ed25519 key whose seed is `HKDF(device X25519 private key, no salt, "dossier mailbox signing v1", 32)`; HQ Server lists the members' mailbox keys to each other, and each owner allows exactly those in its collect.
 
+### Team mailboxes: sealed envelopes and tokens (2.2.0)
+
+Between two phones on 2.2.0 or later, with HQ Server 2.2.0:
+
+```
+K          = HKDF(HQ Server's X25519 identity private key, no salt, "dossier team deposit tokens v1", 32)
+token(a→b) = HMAC-SHA-256(K, "dossier team deposit v1|" ‖ a ‖ "|" ‖ b ‖ "|" ‖ a's device public key (32))
+R          = X25519 half of the recipient's identity (from its bundle in HQ Server's list)
+key        = HKDF(X25519(e, R), salt = e.pub ‖ R, "Dossier team envelope 1", 32)
+aad        = "DST1" ‖ e.pub ‖ R
+sealed     = "DST1" ‖ e.pub (32) ‖ AEAD(key, nonce = 0x00×12, envelope JSON, aad)
+```
+
+`a`, `b` are agent IDs as uppercase UUIDs. This is the construction of section 7 under its own label and marker, so a team envelope never opens as a contact's or the other way round. Vectors are in [test-vectors.md](test-vectors.md).
+
+- A phone says it takes these with `seals: true` in `setMailbox` (section 11). HQ Server derives tokens only between two phones it has on record so; its peer list then gives each phone `depositToken` = token(me→peer) on each such peer, `myTokens` = the sorted base64url SHA-256 of token(peer→me) for each such peer, and `mySeals`.
+- **Collect:** the owner sends its `allow` list (its teammates' mailbox keys, as before) and `tokens` = `myTokens` in one signed collect. A relay that refuses the collect with tokens (one older than 2.0) is asked again without them.
+- **Deposit:** `{"to", "token", "blob": Base64 of sealed, "wake"?}`, unsigned, as a contact's deposit. Visible messages wake with `message`; hidden notices and edits have no `wake`. Only if the relay answers 409 or 410, or an answer the token deposit doesn't use (a relay older than 2.0, or the recipient hasn't collected with tokens yet), does the phone deposit the same sealed blob signed with its mailbox key; on 403, 507, 429 or a network error it keeps it and tries later.
+- **SOS:** sealed the same way, but always deposited signed with the phone's mailbox key with `wake: "urgent"`, so the relay's per-token limit on urgent wakes never applies to it.
+- **Reading:** a deposit starting with `DST1` is opened with the phone's identity (left on the relay while the identity can't be read); anything else is read as JSON. A deposit that can't be decoded, opened or read as an envelope is acknowledged, so deleted. The envelope is then checked as always: from a listed agent, to this phone, opening against that agent's pinned identity.
+- With an older app on either side, an older HQ Server, or a relay before 2.0, team deposits are as before: the envelope JSON, signed.
+
 ## 11. HQ Server: the connection and its requests
 
 **Frames.** On TCP, and in each relay WebSocket message: `u32be length ‖ payload`, payload at most 4 MiB. Inside the encrypted connection each request or response is `u32be header length ‖ header JSON ‖ body` (raw bytes, used for file chunks of 256 KiB).
@@ -541,6 +576,8 @@ HQ Server → phone key = HKDF(ikm, salt, "dossier vault server->device", 32)
 HQ Server's first sealed message is `dossier-vault-ready`; the phone sends nothing until it opens to exactly that (otherwise the other end doesn't hold HQ Server's key). Each direction then seals with `AEAD(key, 0x00000000 ‖ u64be(counter), plaintext, no associated data)`, counters from 0 (HQ Server's confirmation is its message 0), no nonce sent. Anything that doesn't open ends the connection. A phone uses DSV2 once its HQ Server says it speaks protocol 2 (in the invite's `pq`, or `protocolVersion: 2` in its peer list) and from then on refuses a DSV1 reply. All-zero X25519 results are refused.
 
 **Requests** are one at a time, each answered once (a download with several frames). They are enums ([section 2](#2-encoding-rules)): `pair`, `restore`, `list`, `makeFolder`, `uploadBegin`/`uploadChunk`/`uploadEnd`, `reseal`, `download`, `attachBegin`/`attachChunk`/`attachEnd`, `attachment`, `delete`, `rename`, `move`, `peers`, `setName`, `sendMessage`, `fetchMessages`, `deleteMessages`, `ackMessages`, `openedOnce`, `registerPush`, `testPush`, `saveGroup`, `setGroupPhoto`, `leaveGroup`, `unpair`, `setRecovery`, `startTransfer`, `syncItems`, `deleteItems`, `generalNotes`, `setPhoto`, `photos`, `setMailbox`, `setCard`, `setPrekey`, `setBundle`, `rotateKey`, and the retired `syncMarks` and `syncContacts` (answered with empty lists; nothing kept). Before any request HQ Server checks that its device list wasn't rolled back, that the key isn't revoked (answer `revoked`: the phone erases Dossier's data, or from 2.0 with `keepData` only the team's), and that the key belongs to a paired device (otherwise only `pair` or `restore`).
+
+**2.2.0 fields.** `setMailbox` carries, besides the mailbox key (`_0`), `seals: true` (the app takes sealed team deposits by token) and `features` (what the app can do: `edits`, `voice`); an older HQ Server ignores both. HQ Server keeps at most 16 features per device, each 1 to 32 characters of letters, digits and `-`. Its peer list then carries, per peer, `features` (for HQ Server itself: `edits` and `voice`) and, between phones that both said `seals`, `depositToken`; and for the asking phone `myTokens`, `mySeals` and `myFeatures` (what HQ Server has on record for it, so it can say it again if that differs). See [section 10](#team-mailboxes-sealed-envelopes-and-tokens-220). A team edit's envelope carries `quiet: true`, and HQ Server sends no push for it.
 
 HQ Server stores and forwards envelopes it can't open, except those addressed to HQ Server itself and what agents chose to share with it (items or vault files sealed with an extra copy for HQ Server, unclassified files, General notes). Copies for HQ Server are sealed to its X25519 key with an ephemeral key (`"dossier share with hq v1"`) and, from protocol 2, an ML-KEM-768 encapsulation to its KEM key mixed in (`"dossier share with hq v2"`). Details of HQ Server's vault, items and storage are in [cryptographic-design.md](cryptographic-design.md).
 
@@ -609,5 +646,7 @@ Before 2.1.1 a restore carried on from the saved state and could reuse message k
 - **A relay's refusal (403):** a 2.1.0 app still shows "removed you"; a 2.1.1 app shows "not delivered".
 - **Mute with an older relay:** `/mailbox/mute` answers 404; nothing else changes, and the app tries again later.
 - **HQ Server:** HQ Server 1.x closes the connection on a request it doesn't know, so phones send 2.0 requests only to an HQ Server that says `ownAgents`. A phone whose agent started on the phone connects it only to an HQ Server that says `ownAgents` (2.0); older phones keep working with HQ Server 2.0. An HQ Server that doesn't report `protocolVersion` speaks protocol 1 and is reached with DSV1.
+- **Team deposits through the relay (2.2.0):** sealed (`DST1`) and by token only between two phones that both said `seals` to an HQ Server 2.2.0; otherwise as before. A 2.2.0 phone still reads team deposits in clear.
+- **Edits and voice (2.2.0):** Edit and listen once are offered only when every recipient's app lists `edits` or `voice`. An older contact app ignores an edit (a blank body without a file is never shown); a voice message reaches an older app as an ordinary audio file.
 - **Unknown item kinds** are kept as they are.
 - A change that older apps couldn't read is meant to come with a new handshake magic or a new invite version, so old apps refuse it rather than misread it.

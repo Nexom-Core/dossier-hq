@@ -449,5 +449,40 @@
     "signedTextLength": 1885,
     "signature": "9fe4400e8fa57d920029df2ee9fa98c38317fadb780b41665694133d7c5b8eeaf3033fcc588a5ab26ffd52e9260cf21265f484775acd2a4369f3ac021673010c",
     "askJSON": "{\"keysFrom\":\"4329851F-6F96-4F87-874E-2B6413271077\",\"ask\":true,\"nonce\":\"MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTE=\"}"
+  },
+  "teamDepositToken": {
+    "note": "2.2.0: team deposit tokens, as HQ Server derives them. K = HKDF-SHA-256(ikm = HQ Server's X25519 identity private key, no salt (32 zero bytes), info = 'dossier team deposit tokens v1', 32). token(a->b) = HMAC-SHA-256(K, 'dossier team deposit v1|' || a || '|' || b || '|' || a's device public key (32 bytes)), with a and b agent IDs as uppercase UUIDs. The device public keys here are repeated bytes, not real X25519 points: the token uses them only as bytes. tokenHash is what the recipient registers with its relay: base64url without padding of SHA-256(token).",
+    "hqIdentityPrivate": "5151515151515151515151515151515151515151515151515151515151515151",
+    "key": "32a2097cabf4a37b09030f686b7cdc6f47d15c3132cc467beb27f99518bdb4c5",
+    "agentA": "11111111-1111-4111-8111-111111111111",
+    "agentB": "22222222-2222-4222-8222-222222222222",
+    "deviceKeyA": "6161616161616161616161616161616161616161616161616161616161616161",
+    "deviceKeyB": "6262626262626262626262626262626262626262626262626262626262626262",
+    "aToB": {
+      "macInputHex": "646f7373696572207465616d206465706f7369742076317c31313131313131312d313131312d343131312d383131312d3131313131313131313131317c32323232323232322d323232322d343232322d383232322d3232323232323232323232327c6161616161616161616161616161616161616161616161616161616161616161",
+      "token": "14214fa086bf548243e79bc069c0f75cd397eeef7cdbd36c037c37f7b3703fb2",
+      "tokenHash": "XOvEU6S8VT1LhKNnLszu1JRl9z2WBmmz8mM3vCuEfJw"
+    },
+    "bToA": {
+      "macInputHex": "646f7373696572207465616d206465706f7369742076317c32323232323232322d323232322d343232322d383232322d3232323232323232323232327c31313131313131312d313131312d343131312d383131312d3131313131313131313131317c6262626262626262626262626262626262626262626262626262626262626262",
+      "token": "7717f8ee5d21e41c45243a692f400605fe4129fa25bfcbae74f3f19dca199fa8",
+      "tokenHash": "HhAvyW_E9IUVqjk7-zof_ex-H0K563bKHTVtt9eDFKE"
+    }
+  },
+  "sealedTeamEnvelope": {
+    "note": "2.2.0: a team envelope sealed as a whole to the recipient (B of contactIDs: seeds 0x14/0x15) with a fixed ephemeral key, as a phone deposits it through the relay. Real envelopes use a fresh random ephemeral key each time. The same construction as sealedEnvelope with its own label and marker: key = HKDF-SHA-256(ikm = shared, salt = ephemeralPublic || recipientX25519Public, info = 'Dossier team envelope 1', 32); aad = 'DST1' || ephemeralPublic || recipientX25519Public; sealed = 'DST1' || ephemeralPublic || ChaCha20-Poly1305(key, nonce = 12 zero bytes, plaintext, aad). It must open with B's identity, and must not open as a contact envelope ('DSE1') or with another identity. The plaintext is a sample envelope JSON; any bytes seal the same way.",
+    "recipientPublicIdentity": "20828bf5c5bdcacb684863336c202fb5599da48be5596615742170705beca9f7bce059bf5b2ab7a91f3e863acf0c84d3ebbe04ca8490094b052b5b15afab1743",
+    "recipientX25519Private": "1515151515151515151515151515151515151515151515151515151515151515",
+    "recipientX25519Public": "bce059bf5b2ab7a91f3e863acf0c84d3ebbe04ca8490094b052b5b15afab1743",
+    "ephemeralPrivate": "2121212121212121212121212121212121212121212121212121212121212121",
+    "ephemeralPublic": "7d34a4815fa6b982535e60af3bd9b49556816080f1641ff81d2b7c8ae8268a44",
+    "plaintextUTF8": "{\"id\":\"5C1E7A2B-3D4F-4A6B-8C9D-0E1F2A3B4C5D\",\"from\":\"11111111-1111-4111-8111-111111111111\",\"to\":\"22222222-2222-4222-8222-222222222222\",\"sentAt\":819000000,\"seq\":0,\"copies\":{}}",
+    "shared": "a17cd6fdf7ee1c0583292b7b8ad0e8e8c8a440d44dfb66a4e3f45e9b02e1097e",
+    "salt": "7d34a4815fa6b982535e60af3bd9b49556816080f1641ff81d2b7c8ae8268a44bce059bf5b2ab7a91f3e863acf0c84d3ebbe04ca8490094b052b5b15afab1743",
+    "key": "88ff95c113d988d6cf8976078b21693385d26d4ea9848198daba7ae709dac6b9",
+    "aad": "445354317d34a4815fa6b982535e60af3bd9b49556816080f1641ff81d2b7c8ae8268a44bce059bf5b2ab7a91f3e863acf0c84d3ebbe04ca8490094b052b5b15afab1743",
+    "sealed": "445354317d34a4815fa6b982535e60af3bd9b49556816080f1641ff81d2b7c8ae8268a440bf60acfc40c03468af11246c0746e355e3ce1f42ff2d82e489e00181796661d9634584f31967d4f622b8395b2249ddd3479a1ffb4572f81e03a80c1c5deb2004bf0c497cf72b71b57e1b3d9daa84b84bdca2c72f5671d72faebb39ee5beda05e7ccdabfbafbb9787d5307f9d7bdd097d8a20800fee323af503ab888a3957e42e2a50b71f61a387ffc5546db4c4c0608d4b08df37cc29578b29b531b9816779a4a0a4c4d499134b44c3f0da37bfb30925c9122c601df9314c783cbee5159",
+    "blobBase64": "RFNUMX00pIFfprmCU15grzvZtJVWgWCA8WQf+B0rfIroJopEC/YKz8QMA0aK8RJGwHRuNV484fQv8tguSJ4AGBeWZh2WNFhPMZZ9T2Irg5WyJJ3dNHmh/7RXL4HgOoDBxd6yAEvwxJfPcrcbV+Gz2dqoS4S9yixy9Wcdcvrrs57lvtoF58zav7r7uXh9Uwf5173Ql9iiCAD+4yOvUDq4iKOVfkLipQtx9ho4f/xVRttMTAYI1LCN83zClXiym1MbmBZ3mkoKTE1JkTS0TD8No3v7MJJckSLGAd+TFMeDy+5RWQ==",
+    "sealedLength": 226
   }
 }
