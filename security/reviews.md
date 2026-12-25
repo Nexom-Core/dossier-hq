@@ -10,6 +10,8 @@ The design is described in [protocol-specification.md](protocol-specification.md
 
 **iPhone 2.2.1 (build 24) and Android 2.2.1 (version code 17)**, **HQ Server 2.2.1** (published 25 December 2026), and NexomCore's relay, updated on 20 December 2026 to close mailboxes. Android 2.2.1 is on Google Play; iPhone 2.2.1 was in App Review when this was written. Once built, the security-relevant changes had separate review passes by AI agents working from the code: rejoining HQ Server and finding it on the home network; closing mailboxes (two passes); streaming files; and the changes that make messages arrive sooner (concurrency and resource use). What they found was fixed before release, with tests. These were NexomCore's own reviews: **no third-party audit has been done yet.** The statements about 2.2.1 in these documents were checked against the 2.2.1 code.
 
+The full automated regression suite passed on the release code before it shipped: the engine and relay tests, the Mac app, every on-screen test on iPhone and Android, and updating an iPhone from the previous release.
+
 **What changed, and what it means for security**
 
 | Change | Security effect |
