@@ -18,8 +18,10 @@ Without HQ Server, or with Backup to HQ Server off: **Settings › Backup & reco
 
 ## Moving to a new phone
 
-- **From a backup file:** on the new phone, tap **Restore from a backup file** on the start screen, choose the file and enter your Recovery Code.
-- **With HQ Server:** on the new phone's start screen, tap **Moving from a phone connected to HQ Server**, then:
+On the new phone's first screen, tap **Restore or move from a phone**, then:
+
+- **From a backup file:** tap **Restore from a backup file**, choose the file and enter your Recovery Code.
+- **With HQ Server:** tap **Moving from a phone connected to HQ Server**, then:
   - **I have my old phone:** on the old phone, **Settings › Backup & recovery › Move to a new phone**. On the new phone, tap **Scan code from old phone** and scan the code the old phone shows.
   - **My old phone is lost, broken or was removed:** enter your agent name and Recovery Code, then scan (or paste) a pairing code from HQ Server.
   - **No Recovery Code, or a new agent?** explains what you can do.

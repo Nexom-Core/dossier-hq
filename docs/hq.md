@@ -17,8 +17,8 @@ Until the Setup is code-signed, SmartScreen may say it's from an unknown publish
 ## Linux (systemd, glibc 2.28+)
 
 ```sh
-sudo apt install ./dossier-hq_2.2.0-1_arm64.deb     # Debian, Ubuntu, Raspberry Pi OS (or _amd64)
-sudo dnf install ./dossier-hq-2.2.0-1.x86_64.rpm     # Fedora, RHEL, openSUSE (or .aarch64)
+sudo apt install ./dossier-hq_2.2.1-1_arm64.deb     # Debian, Ubuntu, Raspberry Pi OS (or _amd64)
+sudo dnf install ./dossier-hq-2.2.1-1.x86_64.rpm     # Fedora, RHEL, openSUSE (or .aarch64)
 ```
 
 It adds a `dossier` system user and starts the `dossier-hq` service. Run `sudo dossier-hq admin` to see where to open HQ Server's dashboard and the one-time setup code, then choose HQ Server's password in the dashboard.
@@ -26,11 +26,17 @@ It adds a `dossier` system user and starts the `dossier-hq` service. Run `sudo d
 ## Pair a phone
 
 1. On HQ Server, show a pairing code: **Devices › Pair a device** (Mac, Windows), or the dashboard › **Devices & HQ › Pair a device › Show a pairing code** (Linux). It works once, for 10 minutes.
-2. On the phone: **Connect to HQ Server** on the start screen, or **Settings › HQ Server** for a phone already using Dossier. Scan the code.
+2. On the phone: **Join a team (HQ Server)** on the first screen, or **Settings › Account › Connect to HQ Server** for a phone already using Dossier. Scan the code.
 
 Not near HQ Server? Send the phone HQ Server's pairing link through an app you trust that's end-to-end encrypted, and tap **Paste pairing link** instead of scanning.
 
-To check you're talking to your own HQ Server, compare the **HQ Server fingerprint** in the phone's Settings › HQ Server with the one HQ Server shows.
+To check you're talking to your own HQ Server, compare the **HQ Server fingerprint** in the phone's Settings › Account with the one HQ Server shows.
+
+**A phone HQ Server already has** (HQ Server still lists it, or it left with its data in the last 30 days: it disconnected, or HQ Server removed it and let it keep its data): scan a new pairing code on it. With HQ Server 2.2.1 and Dossier 2.2.1, the phone proves it's the same agent and comes back as itself, with its name and backup: no need to remove it on HQ Server first. A phone removed as lost still needs **My old phone is lost, broken or was removed** with the Recovery Code (see [Backups and a new phone](backup-and-new-phone.md#moving-to-a-new-phone)).
+
+**Disconnect** (Settings › Account) needs HQ Server to be reachable, so HQ Server isn't left listing the phone. If it can't be reached, try again later, or remove the phone on HQ Server.
+
+**At home**, if HQ Server's address on your network changes, phones on 2.2.1 look for it on the home network and check it's really your HQ Server before using it. On iPhone this needs **Local Network** allowed for Dossier.
 
 ## Keep HQ Server's recovery key safe
 
@@ -54,4 +60,4 @@ HQ Server copies and checks everything before removing the old copy. Phones carr
 shasum -a 256 -c SHA256SUMS.txt --ignore-missing     # Mac, Linux
 ```
 
-On Windows: `Get-FileHash .\Dossier.HQ.Setup.2.2.0.exe` and compare with the list.
+On Windows: `Get-FileHash .\Dossier.HQ.Setup.2.2.1.exe` and compare with the list.

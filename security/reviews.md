@@ -6,6 +6,62 @@ What has been reviewed, what was found and what was done about it, by version. N
 
 The design is described in [protocol-specification.md](protocol-specification.md), [cryptographic-design.md](cryptographic-design.md) and [threat-model.md](threat-model.md).
 
+## 2.2.1 (December 2026)
+
+**iPhone 2.2.1 (build 24) and Android 2.2.1 (version code 17)**, **HQ Server 2.2.1** (published 25 December 2026), and NexomCore's relay, updated on 20 December 2026 to close mailboxes. Android 2.2.1 is on Google Play; iPhone 2.2.1 was in App Review when this was written. Once built, the security-relevant changes had separate review passes by AI agents working from the code: rejoining HQ Server and finding it on the home network; closing mailboxes (two passes); streaming files; and the changes that make messages arrive sooner (concurrency and resource use). What they found was fixed before release, with tests. These were NexomCore's own reviews: **no third-party audit has been done yet.** The statements about 2.2.1 in these documents were checked against the 2.2.1 code.
+
+**What changed, and what it means for security**
+
+| Change | Security effect |
+| --- | --- |
+| **Rejoining HQ Server** (phone and HQ Server 2.2.1) | An agent HQ Server still lists, or holds after it left with its data, pairs again as itself only by signing `"dossier rejoin v1"` ‖ HQ Server's key ‖ the pairing code's token ‖ the agent ID ‖ the new device key (each length-prefixed) with its identity. HQ Server verifies it strictly against the identity it pinned for the agent. Wrong, missing or replayed proofs are refused; a revoked key, or one that left, never rejoins; an agent removed as lost still needs its Recovery Code. HQ Server pins an agent's identity once, and only a Restore or a move clears it. See [cryptographic-design.md](cryptographic-design.md#pairing-with-hq-server). |
+| **Closing a mailbox** (apps 2.2.1, relay 20 December 2026) | Erasing Dossier closes the phone's contact mailbox with a request signed by the mailbox key. The relay deletes what waited and keeps a mark for a year: the close time and the token hashes allowed then. A stale or replayed close is refused, a collect signed before the close never reopens it, and only the tokens allowed at close are told "closed". Contacts then show as no longer here; Replace is offered only for a contact that's no longer here or removed you, shows the new safety number, never merges keys and never carries the SOS mark. Best effort: at most 5 seconds, and erasing goes ahead without it. |
+| **Finding HQ Server at home** | Only on HQ Server's home network, only private addresses; every route authenticates HQ Server's pinned key; an address or port found nearby is never stored. HQ Server reports its real port. See [threat-model.md](threat-model.md#network-attackers). |
+| **Streaming files** | Files and voice messages are sealed and opened a few 256 KB chunks at a time, in the same STREAM-like format as before. Plaintext reaches its place only through a uniquely named part file, renamed after the last chunk authenticates. An upload cut off after bytes went out is never sealed again. ChaCha20-Poly1305 is the same library, now in place and with its NEON code on 64-bit ARM, checked by an RFC 8439 known-answer test. |
+| **Never erasing on keep-data** | When HQ Server says a phone left with its data and the phone can't open its agent at that moment (locked), it waits and tries again; before, it could erase everything. Found from a report of a phone that lost its data this way. |
+| **Disconnect** | Refused while HQ Server can't be reached, so HQ Server isn't left listing a phone that thinks it left. |
+| **Save to gallery** (Android) | Photos, videos and GIFs in chats can be saved to the phone's gallery, never view-once ones. That copy isn't sealed; the app says so the first time. |
+| **Permissions** | Notifications are asked for with the first contact, the camera just before scanning. |
+| **32-bit Android** | The engine is built for `armeabi-v7a` too. A download's size is capped to the file's length, and a RAW photo's preview is read only if it fits the memory Android allows, so a bad size can't crash a 32-bit phone. |
+
+The Settings, Your code and onboarding changes move existing screens; Your code still asks for Face ID, a fingerprint or the phone's lock before it shows an invite.
+
+**Found by the review passes, fixed before release**
+
+| Found | Fixed |
+| --- | --- |
+| Rejoin and discovery: a port found nearby could be stored with HQ Server's record. | Never stored; HQ Server reports the port it listens on. |
+| Rejoin and discovery: addresses found nearby that didn't answer were kept, without a cap per name. | Dropped; at most 3 per service name and 8 in all. |
+| Rejoin and discovery: the phone could look nearby on any network (a café, a hotel), offering its device key to whatever answered. | Only on HQ Server's home network. |
+| Rejoin and discovery: iPhone's look wasn't limited to `local.` and connected to resolve. | `local.` only, resolved without connecting. |
+| Rejoin and discovery: a later bundle could replace an agent's pinned identity, so a device key alone could change the key a rejoin is checked against. | Pinned once; cleared only by a Restore or a move. |
+| Rejoin and discovery: a revoked key, or one that left, wasn't ruled out as a rejoin's new key. | Never accepted. |
+| Rejoin and discovery: identity signatures weren't verified strictly. | Strict Ed25519 verification (no small-order keys, no non-canonical signatures). |
+| Mailbox close, first pass: Replace could be offered for a same-name contact still in use, and could carry the SOS mark over. | Offered only when the old contact is no longer here or removed you; SOS is asked separately. |
+| Mailbox close, first pass: a collect signed earlier (in flight or replayed) could reopen a closed mailbox, and an older close could be accepted, also after a restart. | The relay keeps the close's signed time on disk and compares both. |
+| Mailbox close, first pass: "closed" could be told to any token. | Only to tokens allowed at close; others get the answer for an unknown mailbox. |
+| Mailbox close, first pass: closes weren't limited, marks were evicted in no order, an upload finishing after a close wasn't re-checked, and the mark was written after deleting. | Closes count against the per-address limit; marks are evicted by expiry; a finishing upload's token is checked again; the mark is written first and the request always answered. |
+| Mailbox close, second pass: every close counted against the per-address limit, so a phone behind a shared address could be stopped from closing its own mailbox. | Only a close that leaves a mark counts. |
+| Streaming: part files could collide with another's or with a link left there. | Unique random names, created new, removed unless committed, folder synced. |
+| Streaming: an upload cut off after bytes went out could be sealed again and resent. | Never. |
+| Streaming: a panic could hang the pipeline; not every buffer was zeroed; stale part files stayed; any write error said "out of space". | A panic can't hang it; every buffer is zeroed; stale parts are swept; only a full disk says so. |
+| Streaming: a file sent to a contact wasn't recorded when the phone's own copy couldn't be kept. | Recorded. |
+| Concurrency: a lock-order inversion when the phone forgets its data could deadlock it. | Fixed. |
+| Concurrency: prekeys or contacts could be written after an erase. | Nothing is written after an erase. |
+| Concurrency: contact files could be written partly; team voice was fetched ahead without bounds. | Contact files go through a part file and a rename, one large one at a time; team voice ahead only for the last 7 days, 20 at most and 50 MB, size-checked, with backoff and a stop on refusal. |
+| Concurrency: on iPhone, contact files and the team voice cache could go into device backups. | Kept out of backups. |
+
+**Known, not fixed in 2.2.1**
+
+| What | Why not yet |
+| --- | --- |
+| Looking for HQ Server at home shows the phone's device public key to any device on that network that answers for the service. | The handshake fails for anything but HQ Server, and the key isn't secret; it's limited to HQ Server's home network and private addresses. |
+| A closed mailbox leaves its ID, close time and allowed token hashes on the relay for a year, which tells the relay when Dossier was erased. | Needed to tell contacts; the relay knew all three before. |
+| A malicious relay can answer "closed" and make a contact show as no longer here. | It can already refuse every deposit; Replace still needs a completed invite with the new person and shows the new safety number. |
+| Closing is best effort: if the relay can't be reached within 5 seconds, or the app is deleted without Erase, the mailbox isn't closed and contacts' messages wait until the relay drops them. | Erasing must never wait on the network. |
+| A held agent can rejoin only within the 30 days HQ Server holds it. | By design; after that, the Recovery Code. |
+| The items under 2.2.0 below still apply, including HQ Server letting a pairing code take a former agent ID once it no longer holds that agent. | Not changed in 2.2.1. |
+
 ## 2.2.0 (December 2026)
 
 **iPhone 2.2.0 (build 23) and Android 2.2.0 (version code 16)**, and **HQ Server 2.2.0** (published 18 December 2026). NexomCore's relay was not changed. Each of the four features below had a written design with a check against the OWASP Top 10 (servers) and the OWASP Mobile Top 10 (apps), each with tests; then, once built, a code review pass by AI agents working from the code. What those passes found was fixed before release, each fix with a test that failed before it, and the full regression suite (engine tests and on-screen tests on both phones) was run before release. These were NexomCore's own reviews: **no third-party audit has been done yet.** The statements about 2.2.0 in these documents were checked against the 2.2.0 code.

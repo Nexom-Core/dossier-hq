@@ -4,16 +4,18 @@ People you add in Dossier, with or without HQ Server. There's no phone number, u
 
 ## Add someone
 
-In **Messages**, tap **Add contact**. Making an invite asks for Face ID, your fingerprint or your screen lock.
+With no chats yet, **Messages** shows the three ways to add someone. Any time later, tap your photo (top left) › **Your code**, or Messages' **⋮ › Add contact**. Showing your code or making an invite asks for Face ID, your fingerprint or your screen lock.
 
-**Together:** one of you taps **Show my QR code**, the other **Scan their QR code**.
+**Together:** one of you shows their code (**Show my code**, or **Your code**), the other taps **Scan their code** (or **Scan a code**). Dossier asks for the camera first; if you said no, allow Camera for Dossier in the phone's Settings.
 
 **Apart:**
-1. Tap **Send an invite link** and send the link (a message, an email).
+1. Tap **Send an invite link** (in Your code: **Share link**) and send the link (a message, an email).
 2. **Tell them the 6-digit code** on a call or face to face. Never write it next to the link: the code is what proves it's you.
 3. They open the link (or **I have a link and a code**) and type the code.
 
 Either way, the person who made the invite sees the other's name and photo and taps **Accept**. Nobody is added until then. A QR code works for **one minute** and an invite link for **10 minutes**, each for **one person**; tap **New invite** for another.
+
+Your first contact is when Dossier asks to send you notifications.
 
 ## Messages
 
@@ -25,9 +27,11 @@ If their phone is off or out of signal, messages wait, sealed, and arrive in ord
 
 **React:** press and hold a message (Android: select it) and tap an emoji, or **+** for any other. You each have one reaction per message; tapping the same again takes it back.
 
-**Ticks:** ✓ the relay has it, ✓✓ it's on their phone, filled ✓✓ they've read it. "On their phone" shows once they've opened Dossier. To keep when you've read messages to yourself, turn off **Settings › Privacy & security › Read ticks**: you then don't see when others have read yours either.
+**Ticks:** ✓ the relay has it, ✓✓ it's on their phone, filled ✓✓ they've read it. "On their phone" shows once they've opened Dossier. To keep when you've read messages to yourself, turn off **Settings › Chats › Read ticks**: you then don't see when others have read yours either.
 
-**Reading further up:** new messages wait below, and a button counts them; tap it to go to the first. A conversation opens at its newest message.
+**Reading further up:** new messages wait below, and a button counts them; tap it to go to the first. A conversation opens at its newest message. Messages are grouped under **Today**, **Yesterday**, the weekday, then the date.
+
+**Save to gallery** (Android): open a photo, video or GIF in a chat and tap the download icon. The copy in your gallery isn't sealed, so anyone who can open your gallery can see it; Dossier says so the first time. View-once photos and videos can't be saved.
 
 What you've written and not sent stays with the conversation, sealed on your phone, until you send it or clear it.
 
@@ -37,7 +41,7 @@ To check nobody is in between, compare the **safety number** in the conversation
 
 **Tap the microphone** by the message box to record hands-free: you get **Delete**, the timer, **Stop** (to listen before sending) and **Send**. Or **hold it** and let go to send; while holding, slide left to cancel, or up to lock and carry on hands-free. Held for less than a second, nothing is sent. A voice message can be up to 5 minutes long.
 
-Play it at **1×, 1.5× or 2×**.
+Play it at **1×, 1.5× or 2×**. It stops at the end; the next one plays only when you tap it.
 
 **Listen once:** turn it on before sending, and it plays one time on their phone, then it's gone. It's offered in one-to-one chats when their app can play voice messages.
 
@@ -75,6 +79,12 @@ A contact card's actions (Message, Call and so on) are icons. When the card has 
 - **WhatsApp** (iPhone and Android, when WhatsApp is installed): opens your WhatsApp chat with them; its call buttons are at the top of the chat. On Android, hold it for **Video call**, **Voice call** or **Chat**: calls work for people in the phone's contacts.
 
 Only their number (or email) goes to FaceTime or WhatsApp, and only when you tap.
+
+## Someone who's no longer here
+
+When a contact erases Dossier on their phone (from 2.2.1), their mailbox on the relay is closed. Their name then shows **no longer here**, and messages to them aren't left waiting at one tick. You can delete the contact.
+
+If they set Dossier up again and you add them, Dossier asks whether to **Replace the old** contact. It shows the new safety number; the old chat stays readable, marked as from the old key. It's offered only when the old contact is no longer here or removed you. If the old one was an SOS contact, Dossier asks separately before making the new one an SOS contact. Or tap **Keep Both**.
 
 ## Block, report, remove
 
