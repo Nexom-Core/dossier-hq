@@ -1,5 +1,36 @@
 # Changelog
 
+## iPhone 2.2.1, Android 2.2.1 (25 December 2026)
+
+Android 2.2.1 is on Google Play. iPhone 2.2.1 is in App Review.
+
+- **Your photo opens Settings.** Your photo at the top left of every tab opens **Settings**, **Your code** and **Send SOS…**. SOS is only there now; Messages has no SOS or HQ Server panels.
+- **Settings like Signal's:** you at the top, with a QR icon for Your code, then a page each for Account (with HQ Server), Backup & recovery, Privacy & security, Chats (read ticks), Notifications, SOS contacts, Passwords & calls, Data & storage and About. **Erase** is alone at the bottom. No more Send a test notification.
+- **Your code:** your QR code, **Share link** and **Scan a code**, in one place.
+- **A simpler start:** Get started, your name, then Messages with **Show my code**, **Scan their code** and **Send an invite link**. Joining a team and restoring are links on the first screen. Notifications are asked for with your first contact, and the camera before scanning (no more black screen).
+- **Move and Scale** your profile photo before it's saved.
+- **Day labels** in chats: Today, Yesterday, the weekday, then the date.
+- **Voice messages stop at the end:** the next plays only when you tap it.
+- **Android: Save to gallery** for photos, videos and GIFs in chats (not view once). The first time, Dossier says the copy in your gallery isn't sealed.
+- **Messages arrive sooner** when you open Dossier or a notification comes.
+- **Big files and voice messages go in 256 KB pieces**, so a 100 MB file needs a few MB of memory, not hundreds. Same format, so older apps still read them.
+- **Someone who erases Dossier shows as "no longer here"** to their contacts, instead of messages waiting at one tick. If they come back with a new Dossier, you can **Replace** the old contact (shown with the new safety number; an SOS contact is asked again, never carried over).
+- **With HQ Server:** if HQ Server's address at home changes, the phone finds it again on the home network (on iPhone, with Local Network allowed). A phone HQ Server still has comes back as itself with a new pairing code, without being removed first. Disconnect waits until HQ Server can be reached.
+- **Fixed:** a phone HQ Server let keep its data could erase everything if it couldn't open its agent at that moment (locked). It now waits and tries again, and never erases.
+- **Android: 32-bit phones too**, such as Android Go phones.
+
+What was reviewed, and what was found and fixed, is in [security/reviews.md](security/reviews.md).
+
+## HQ Server 2.2.1 (25 December 2026)
+
+- **Keeps its relay link alive:** checks it, and reconnects when it goes quiet or its network addresses change.
+- **Tells phones the port it really listens on.**
+- **An agent it still has can come back** with a pairing code by proving it's the same agent (Dossier 2.2.1). Wrong, missing or replayed proofs are refused, and a phone removed as lost still needs its Recovery Code.
+- **Keeps each agent's identity pinned:** a different one is refused.
+- Says "HQ Server" in every connection message.
+
+Install it over your current version: your data stays, and phones don't need to pair again.
+
 ## iPhone 2.2.0, Android 2.2.0 (21 December 2026)
 
 **Voice messages, editing and search**, in chats with contacts and in team chats.

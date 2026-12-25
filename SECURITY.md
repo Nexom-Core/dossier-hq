@@ -14,7 +14,7 @@ How Dossier is designed, what it protects against, its protocol and test vectors
 - **NexomCore's relay**: the relay the apps use unless you set your own (contacts' mailboxes and files, invites, connections to HQ Server, push notifications, GIF search).
 - **The design**: the protocol and cryptography described in [security/](security/README.md). A flaw in the design counts even if no app gets it wrong yet.
 
-Especially interesting: reading or changing someone's messages (including by editing a message that isn't yours), files, voice messages, notes or passwords; sending as someone else; learning more than the documents say the relay or HQ Server can see (for example, which agent wrote a sealed team message); getting around Face ID or the screen lock, view once or listen once, expiry, deleting, blocking or classified contacts (including in search); and anything that lets one person affect another's phone, HQ Server or mailbox.
+Especially interesting: reading or changing someone's messages (including by editing a message that isn't yours), files, voice messages, notes or passwords; sending as someone else; learning more than the documents say the relay or HQ Server can see (for example, which agent wrote a sealed team message); getting around Face ID or the screen lock, view once or listen once, expiry, deleting, blocking or classified contacts (including in search); pairing again with HQ Server as another agent, or closing someone else's mailbox; and anything that lets one person affect another's phone, HQ Server or mailbox.
 
 ## Out of scope
 

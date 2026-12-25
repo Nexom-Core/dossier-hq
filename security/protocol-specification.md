@@ -1,6 +1,6 @@
 # Dossier protocol specification
 
-This document describes what Dossier's apps, HQ Server and relays send each other, precisely enough to check the design or write a compatible implementation. It describes the apps from **2.2.0** (iPhone 2.2.0 build 23, Android 2.2.0 version code 16), HQ Server 2.2.0 and NexomCore's relay as updated on 10 and 11 December 2026 (2.2.0 didn't change the relay), and says where something was added in an earlier version.
+This document describes what Dossier's apps, HQ Server and relays send each other, precisely enough to check the design or write a compatible implementation. It describes the apps from **2.2.1** (iPhone 2.2.1 build 24, Android 2.2.1 version code 17), HQ Server 2.2.1 and NexomCore's relay as updated on 20 December 2026 (closing a mailbox), and says where something was added in an earlier version.
 
 The source code isn't public. Everything here was checked against the code of those versions. For why the design is the way it is, and what it protects against, see [threat-model.md](threat-model.md) and [cryptographic-design.md](cryptographic-design.md). Known inputs and outputs to test an implementation against are in [test-vectors.md](test-vectors.md).
 
@@ -314,6 +314,7 @@ The relay's answer decides what happens:
 | Answer | Meaning | The sender's phone |
 | --- | --- | --- |
 | 200 | Kept | Done ("sent" tick) |
+| 403 with `closed: true` (from 2.2.1) | The owner closed the mailbox (Dossier erased there) while this token was allowed | Show the contact as **no longer here**; nothing more is waiting for them |
 | 403 | The mailbox has a token list without this token (they removed or blocked us), or the relay refuses | From 2.1.1: show the contact as **not delivered** and mark waiting messages not sent; writing stays possible and the mark clears once a deposit to them is accepted. Before 2.1.1: "removed you", nothing more sent |
 | 410 | The relay doesn't know the mailbox (never collected, or dropped) | Keep it, try later |
 | 507 | Mailbox full (or the relay is full) | Keep it, try later |
@@ -390,6 +391,8 @@ chunk = AEAD(k, nonce, plaintext chunk, aad)
 
 The sealed file is the sealed chunks one after another (each but the last is 262,160 bytes). A changed, reordered, swapped or cut-short file fails to open. At most 100 MiB (104,857,600 bytes) before sealing.
 
+From 2.2.1 the apps seal and open files a few chunks at a time (streaming), in this same format, so older and newer apps read each other's files. An opened file becomes readable only once its last chunk has opened and its size matches `size`.
+
 **The body's `file`:**
 
 | Field | Meaning |
@@ -450,6 +453,7 @@ The `text` for each request (`ts` and `nonce` as in the body; lists joined with 
 | `/mailbox/collect` | Mailbox owner | `collect\|ts\|nonce\|push\|allow` and, when `tokens` is sent, `\|` ‖ the sorted token hashes | `push?`, `allow?`, `tokens?` |
 | `/mailbox/ack` | Mailbox owner | `ack\|ts\|nonce\|id1,id2,…` (in the order sent) | `ids` |
 | `/mailbox/mute` (2.1.0) | Mailbox owner | `mute\|ts\|nonce\|` ‖ the sorted token hashes | `muted` |
+| `/mailbox/close` (2.2.1) | Mailbox owner | `mailbox-close\|ts\|nonce\|` | none |
 | `/mailbox/deposit` (team) | The sender's mailbox key, sent as `from` instead of `key` | `deposit\|ts\|nonce\|to\|D\|wake` | `to`, `blob`, `wake?` |
 | `/invite/open` | Inviter's contact mailbox key | `invite-open\|ts\|nonce\|slot` | `slot`, `link?` |
 | `/invite/send` (inviter) | same | `invite-send\|ts\|nonce\|slot\|D` | `slot`, `blob` |
@@ -471,6 +475,7 @@ where:
 | --- | --- |
 | `collect` | `{"items": [{"id": "<16 characters>", "blob": "…"}]}`: everything waiting. Collecting creates the mailbox if needed and keeps it alive. |
 | `ack` | `{"ok": true}`; the relay deletes those items |
+| `close` (2.2.1) | `{"ok": true}`, also for a mailbox the relay doesn't have (nothing is kept then). 403 if signed before the owner's last collect. The relay deletes what waits and keeps, for a year, the mailbox ID, the close's `ts` and the token hashes registered then. Deposits and file uploads by one of those tokens are answered 403 `{"error": "mailbox closed", "closed": true}`; any other token gets the answer for an unknown mailbox. A collect signed at or before the close's `ts` is answered the same 403; a later one reopens the mailbox. An older relay answers 404: the app then sends a collect with `tokens: []`. |
 | `mute` | `{"ok": true}`; 410 if the mailbox isn't known. Replaces the whole muted list. An older relay answers 404; the app tries again later and nothing else depends on it. |
 | `deposit` (contact) | Unsigned: `{"to": "<mailbox name>", "token": "<32 bytes, base64url>", "blob": "<base64 of the envelope JSON>", "wake"?: "message" or "urgent"}`. Answers as in [section 7](#7-contacts-mailboxes-delivery-and-receipts). |
 | `deposit` (team) | Signed, as above; refused (403) unless the owner allowed `from`. From 2.2.0, between up-to-date phones, a team deposit is instead unsigned and by token, exactly as a contact's (below). |
@@ -577,6 +582,8 @@ HQ Server's first sealed message is `dossier-vault-ready`; the phone sends nothi
 
 **Requests** are one at a time, each answered once (a download with several frames). They are enums ([section 2](#2-encoding-rules)): `pair`, `restore`, `list`, `makeFolder`, `uploadBegin`/`uploadChunk`/`uploadEnd`, `reseal`, `download`, `attachBegin`/`attachChunk`/`attachEnd`, `attachment`, `delete`, `rename`, `move`, `peers`, `setName`, `sendMessage`, `fetchMessages`, `deleteMessages`, `ackMessages`, `openedOnce`, `registerPush`, `testPush`, `saveGroup`, `setGroupPhoto`, `leaveGroup`, `unpair`, `setRecovery`, `startTransfer`, `syncItems`, `deleteItems`, `generalNotes`, `setPhoto`, `photos`, `setMailbox`, `setCard`, `setPrekey`, `setBundle`, `rotateKey`, and the retired `syncMarks` and `syncContacts` (answered with empty lists; nothing kept). Before any request HQ Server checks that its device list wasn't rolled back, that the key isn't revoked (answer `revoked`: the phone erases Dossier's data, or from 2.0 with `keepData` only the team's), and that the key belongs to a paired device (otherwise only `pair` or `restore`).
 
+**2.2.1 fields.** The peer list carries `port`, the port HQ Server listens on; phones store that, never the port of an address they found nearby. A `setBundle` whose identity differs from the one HQ Server pinned for the agent is refused (the pin is cleared only by a Restore or a move).
+
 **2.2.0 fields.** `setMailbox` carries, besides the mailbox key (`_0`), `seals: true` (the app takes sealed team deposits by token) and `features` (what the app can do: `edits`, `voice`); an older HQ Server ignores both. HQ Server keeps at most 16 features per device, each 1 to 32 characters of letters, digits and `-`. Its peer list then carries, per peer, `features` (for HQ Server itself: `edits` and `voice`) and, between phones that both said `seals`, `depositToken`; and for the asking phone `myTokens`, `mySeals` and `myFeatures` (what HQ Server has on record for it, so it can say it again if that differs). See [section 10](#team-mailboxes-sealed-envelopes-and-tokens-220). A team edit's envelope carries `quiet: true`, and HQ Server sends no push for it.
 
 HQ Server stores and forwards envelopes it can't open, except those addressed to HQ Server itself and what agents chose to share with it (items or vault files sealed with an extra copy for HQ Server, unclassified files, General notes). Copies for HQ Server are sealed to its X25519 key with an ephemeral key (`"dossier share with hq v1"`) and, from protocol 2, an ML-KEM-768 encapsulation to its KEM key mixed in (`"dossier share with hq v2"`). Details of HQ Server's vault, items and storage are in [cryptographic-design.md](cryptographic-design.md).
@@ -593,10 +600,19 @@ HQ Server stores and forwards envelopes it can't open, except those addressed to
 | `expires` | date |
 | `transfer`, `sealedAgentKey`, `movePackage`, `moveKey` | A move to a new phone (below) |
 | `ownAgents` | HQ Server 2.0: an agent that started on its phone may connect and keep its ID |
+| `rejoin` | HQ Server 2.2.1: an agent it still lists, or holds after it left, may pair again as itself with a proof (below) |
 
 A reader refuses an invite whose `serverKey` or `token` isn't 32 bytes. A pairing link opened from another app is paired only after the person confirms HQ Server's name and address.
 
-**Pairing:** handshake with `serverKey`, then `pair {token, deviceName, platform?, agent?}` (`agent` from 2.0: the phone's own agent ID) → `paired {serverName, agent?}`.
+**Pairing:** handshake with `serverKey`, then `pair {token, deviceName, platform?, agent?, rejoin?}` (`agent` from 2.0: the phone's own agent ID) → `paired {serverName, agent?}`.
+
+**Rejoining (2.2.1).** Only to an invite that says `rejoin`, a phone with its own agent adds `rejoin`: its identity's Ed25519 signature (64 bytes) over
+
+```
+"dossier rejoin v1" ‖ u32be(len) ‖ serverKey ‖ u32be(len) ‖ token ‖ u32be(16) ‖ agent ID (16 raw bytes) ‖ u32be(len) ‖ device public key
+```
+
+HQ Server checks it with strict Ed25519 verification against the identity in the bundle it pinned for that agent. With a good proof, an agent it lists, or holds after it left with its data, moves to the new device key (`paired`, the same agent ID); the old key is then treated as one that left. A revoked or departed key is never accepted as the new key. Without a good proof HQ Server answers as before (the agent is known, or held). The code is used up only when pairing succeeds; the statement names the code, this HQ Server and the new device key, so a proof can't be used again or elsewhere.
 
 **Moving to a new phone.** The old phone asks `startTransfer` → `transfer {token, key, expires}` (single use, 5 minutes). It seals its agent key as `nonce ‖ AEAD(key, nonce, agentKey, aad = "agent transfer") ‖ tag` (`sealedAgentKey`), and uploads its identity, prekeys, sessions and history as a file sealed with a fresh 32-byte `moveKey` in the file format of [section 8](#8-files-in-messages) (`movePackage` is its ID). Both keys are only in the QR code on the old phone's screen: HQ Server stores the package but can't open it, and lets only the new phone of the same agent fetch it. The new phone pairs with the token → `transferred {serverName, key}`; the old phone's key is revoked.
 

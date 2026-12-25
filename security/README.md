@@ -2,7 +2,7 @@
 
 This folder describes how Dossier protects data, so that independent security reviewers can assess the design. Dossier's source code is not public, so these documents are written to stand on their own.
 
-They describe the iPhone and Android apps at version 2.2.0 (iPhone build 23, Android version code 16), HQ Server 2.2.0, and NexomCore's relay as updated on 10 and 11 December 2026 (2.2.0 didn't change the relay). What 2.2.0 changed, and what was reviewed, is in [reviews.md](reviews.md); 2.1.1 was a security release, and what it fixed is there too.
+They describe the iPhone and Android apps at version 2.2.1 (iPhone build 24, Android version code 17), HQ Server 2.2.1, and NexomCore's relay as updated on 20 December 2026 (closing a mailbox). What 2.2.1 and 2.2.0 changed, and what was reviewed, is in [reviews.md](reviews.md); 2.1.1 was a security release, and what it fixed is there too.
 
 ## Documents
 
@@ -17,7 +17,7 @@ They describe the iPhone and Android apps at version 2.2.0 (iPhone build 23, And
 
 ## Status
 
-- **No independent third-party audit yet.** The design and code have had NexomCore's own reviews only, including, for 2.1.1 and 2.2.0, separate AI-assisted review passes of the finished changes (see [reviews.md](reviews.md)). Nothing here has been checked by an outside party.
+- **No independent third-party audit yet.** The design and code have had NexomCore's own reviews only, including, for 2.1.1, 2.2.0 and 2.2.1, separate AI-assisted review passes of the finished changes (see [reviews.md](reviews.md)). Nothing here has been checked by an outside party.
 - **The source code is not public.** These documents describe the design as implemented. Where they and the apps disagree, the apps are what runs; please tell us.
 - **Reporting a problem:** see [../SECURITY.md](../SECURITY.md). Please write to business@nexomcore.com with "Security" in the subject, or use GitHub's private vulnerability reporting for this repository. Don't send real Recovery Codes, recovery keys, passwords or message contents.
 
@@ -41,6 +41,10 @@ They describe the iPhone and Android apps at version 2.2.0 (iPhone build 23, And
 - **Edits** (from 2.2.0): a changed message travels as a hidden notice inside the same encrypted conversation, only from the message's sender, within 15 minutes of sending. Only the latest text is kept; there is no edit history.
 - **Voice messages** (from 2.2.0) are sealed like any file. The microphone is used only while recording, and the recording is deleted from the phone once sent or cancelled.
 - **Search** (from 2.2.0) runs on the phone only, over what the phone already holds; nothing is sent or indexed, and classified chats are searched only after Face ID or the phone's lock.
+- **Coming back to HQ Server** (from 2.2.1, with HQ Server 2.2.1): an agent HQ Server still has can pair again with a new pairing code only by signing, with the identity HQ Server pinned for it, a statement bound to that HQ Server, that one-time code, the agent and the new device key. Wrong, missing or replayed proofs are refused, and a key HQ Server revoked or that left never comes back.
+- **Closing a mailbox** (from 2.2.1): erasing Dossier closes the phone's contact mailbox on the relay with a request signed by the mailbox's own key, so nobody else can close it. Its contacts are told it's closed; anyone else learns nothing new.
+- **Finding HQ Server at home** (from 2.2.1): when HQ Server's home address changes, the phone looks for it nearby, only on HQ Server's home network and only at private addresses, and every connection still authenticates HQ Server's pinned key.
+- **Large files** (from 2.2.1) are sealed and opened 256 KB at a time in the same format as before; a received file becomes readable only after its last piece has been authenticated.
 - **Restoring a backup** (from 2.1.1) never reuses a message key: every conversation starts fresh keys, and nothing that was waiting is sent again.
 - **Every connection between a phone and HQ Server** runs its own authenticated, forward-secret channel (hybrid with ML-KEM-768), on every route, including through the relay.
 - **On the phone**, everything Dossier keeps is encrypted by the platform's key store and opens only while the phone is unlocked. On iPhone, messages, contacts (from 2.1.1), notes and the keys to them also need Face ID or the passcode.
@@ -55,7 +59,7 @@ They describe the iPhone and Android apps at version 2.2.0 (iPhone build 23, And
 
 ### What is not protected
 
-- **Metadata.** The relay sees addresses, timing and sizes, and which contact's token writes into which mailbox. Between 2.1.1 phones that is all it sees of a message. Before 2.1.1, and with contacts still on 2.1.0, it also sees inside every message it holds stable sender and recipient IDs derived from each person's identity key, so it can tell who writes to whom on that relay. HQ Server sees who in its team messages whom and when. For team messages the relay holds while HQ Server is away, between 2.2.0 phones it sees the mailbox, a token per pair of agents, the size, the time and whether it wakes the phone, and it still knows which phones' keys may write to each mailbox, and which phone sent an SOS; with older apps or an older HQ Server it sees the envelope's agent IDs and times as before. Apple and Google see when a phone is woken. Details are in [threat-model.md](threat-model.md).
+- **Metadata.** The relay sees addresses, timing and sizes, and which contact's token writes into which mailbox. Between 2.1.1 phones that is all it sees of a message. Before 2.1.1, and with contacts still on 2.1.0, it also sees inside every message it holds stable sender and recipient IDs derived from each person's identity key, so it can tell who writes to whom on that relay. HQ Server sees who in its team messages whom and when. For team messages the relay holds while HQ Server is away, between 2.2.0 phones it sees the mailbox, a token per pair of agents, the size, the time and whether it wakes the phone, and it still knows which phones' keys may write to each mailbox, and which phone sent an SOS; with older apps or an older HQ Server it sees the envelope's agent IDs and times as before. Apple and Google see when a phone is woken. From 2.2.1, a closed contact mailbox leaves its ID, the close time and its contacts' token hashes on the relay for a year. Details are in [threat-model.md](threat-model.md).
 - **HQ Server's own data.** HQ Server is the organisation's server: it reads messages sent to it, team files, and anything shared with it.
 - **An unlocked phone, or a compromised one.** Whoever can use an unlocked phone, or runs code on it, can see what its owner can see.
 - **What the other person does.** They can keep, copy, photograph or forward what you send them. Disappearing and view-once messages are enforced by their app, not by cryptography.

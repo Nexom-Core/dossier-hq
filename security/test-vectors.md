@@ -120,6 +120,7 @@ These are tested inside Dossier's engine with random keys, but have no fixed pub
 - bound (`"v": 2`) relay signatures, deposits by token, `/mailbox/mute` and invite-slot requests;
 - a full key notice sealed and deposited (the sealing is the same as `sealedEnvelope`), and the restore behaviour of 2.1.1 (no vector yet: it is behaviour, checked by Dossier's own tests);
 - 2.2.0's `edit`, `features` and `voice` fields and the edit rules (plain JSON fields inside the sealed body, and behaviour, checked by Dossier's own tests), and a team deposit by token as sent to a relay;
+- 2.2.1's rejoin statement and signature, and the `/mailbox/close` request (both follow the formats in [protocol-specification.md](protocol-specification.md); checked by Dossier's own tests); files sealed as a stream produce the same bytes as `fileSealing`;
 - the backup file;
 - HQ Server's own storage formats (the project has vectors for them, but those formats aren't published here).
 
