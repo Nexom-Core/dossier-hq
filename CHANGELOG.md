@@ -1,8 +1,13 @@
 # Changelog
 
-## iPhone 2.3.0, Android 2.3.0 (27 December 2026)
+## iPhone 2.3.1, Android 2.3.1 (29 December 2026)
 
-Coming to the App Store and Google Play.
+Fixes for the new look:
+
+- **Without HQ Server:** the Vault shows its title again (iPhone), and its files no longer all carry a lock mark (everything on your phone is sealed; who can open a file only matters with HQ Server).
+- **Android:** your albums always show above the Photos timeline, even when they load a moment after the photos.
+
+## iPhone 2.3.0, Android 2.3.0 (27 December 2026)
 
 **A fresh look for Private, Vault and Photos: less to read, more to see.** Dossier keeps its own look (the typewriter font, black and white, square shapes).
 
