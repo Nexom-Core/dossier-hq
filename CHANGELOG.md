@@ -1,5 +1,19 @@
 # Changelog
 
+## iPhone 2.3.0, Android 2.3.0 (27 December 2026)
+
+Coming to the App Store and Google Play.
+
+**A fresh look for Private, Vault and Photos: less to read, more to see.** Dossier keeps its own look (the typewriter font, black and white, square shapes).
+
+- **Private:** Notes, Passwords and Codes are one row of slim tiles, each with its count. Notes are cards in two columns, with a small mark for who can read them (a lock for Classified). Passwords show a strength bar and marks for weak, reused, two-factor and visible to HQ Server, with a summary ("2 weak", "3 reused") at the top. Codes are big, with a ring that turns red in the last seconds; tap to copy. The explanation is behind ⓘ, and backup to HQ Server is a cloud icon at the top. **+** at the bottom right adds a note, password or code.
+- **Vault:** files and folders in a grid (photos, videos, and documents with a PDF, XLS or DOC tag), or a list: both in the ⋮ menu. With HQ Server, **This iPhone / This phone** or **HQ Server** is in the ⋮ menu too, and the line above the files says where you are. A bar shows how much the folder's photos, videos and files take. An empty folder has three buttons to fill it.
+- **Photos:** what isn't backed up yet is a count on the cloud icon at the top (tap it to back up). Your albums are a row of covers above the timeline. Three photos across (pinch to change), each day with its count. Drag the handle at the right edge to jump through the months. **Collections** are slim tiles (Favourites, Videos, Screenshots, Duplicates, Hidden, Trash), and **+** makes a new album.
+
+## HQ Server 2.3.0 (27 December 2026)
+
+- The Mac app's Private tab has the same tiles and cards as the phones. Nothing else changes: install it over your current version, or keep 2.2.1 (it works with the 2.3.0 apps).
+
 ## iPhone 2.2.1, Android 2.2.1 (25 December 2026)
 
 Android 2.2.1 is on Google Play. iPhone 2.2.1 is in App Review.
