@@ -1,5 +1,9 @@
 # Changelog
 
+## iPhone 2.3.3, Android 2.3.3 (2 January 2027)
+
+- **iPhone:** someone who is your contact and also on your HQ Server team now shows once in **Contacts** too (2.3.2 did it in Messages). Android already did both; its 2.3.3 only keeps the version the same.
+
 ## iPhone 2.3.2, Android 2.3.2 (29 December 2026)
 
 - **One person, one chat:** someone you added directly who is also on your HQ Server team shows once, under Contacts ("Agent · on your team"), with one chat. Dossier knows it's the same person by their identity key, never by name. Earlier team messages with them are in the chat's ⋮ menu (**Earlier messages through HQ Server**), and their team chat comes back while it has anything unread.
